@@ -2,7 +2,7 @@
   "catalog_id": "mdb_scrape_bnjmojij",
   "name": "Latest Movie (Digital Releases)",
   "type": "movie",
-  "scraped_at": 1795867247441,
+  "scraped_at": 1795910454393,
   "items": [
     {
       "slug": "3ed3g-drishyam-the-conclusion",
@@ -12,6 +12,16 @@
       "score": 8,
       "poster_path": "67FsF2kpgEZ1T5Qos4adgqm9dLf.jpg",
       "description": "Years after outsmarting the police, Vijay Salgaonkar's past resurfaces when a new evidence threatens to expose his secret. As the investigation reopens, he must outwit the system once again to save his family.",
+      "digital_release_date": "2026-11-27"
+    },
+    {
+      "slug": "3gzta-les-k-d-or",
+      "imdb_id": "tt35568188",
+      "title": "Les K d'Or",
+      "year": 2026,
+      "score": 4,
+      "poster_path": "zUfJUgBqc5enC4EXQOKrIdkYjba.jpg",
+      "description": "Noah, who grew up believing he’s Gaddafi’s secret son, is now a treasure hunter obsessed with finding the Libyan leader’s lost gold, scattered across the Sahel after his death. To reach it, he teams up with Zoulika—formerly Louise—an endearing, unpredictable firebrand freshly out of civic reintegration camp. Their cover: joining forces with Ryan, a 52-year-old conservative, visually impaired late bloomer determined to run the legendary Marathon des Sables. Noah wants his father’s gold, Zoulika wants to slip across the border, and Ryan wants to fulfill a childhood dream. Off they go, heading straight into the Sahel.",
       "digital_release_date": "2026-11-27"
     },
     {
@@ -319,7 +329,7 @@
       "imdb_id": "tt40856286",
       "title": "Vibe",
       "year": 2026,
-      "score": 5,
+      "score": 6,
       "poster_path": "y6S1EYJvM8r2kz11RmPa72XLe8S.jpg",
       "description": "A clueless slacker and his by-the-book best friend -- two men who can barely manage their own lives -- find the fate of the nation in their hands when they accidentally stumble into a terrorist conspiracy.",
       "digital_release_date": "2026-11-12"
@@ -1433,16 +1443,6 @@
       "poster_path": "bzzybUph7A2nrzKvXsGWXZlNquP.jpg",
       "description": "Five years after ASK Agency closed, debut director Andréa loses her lead actor just days before filming and reunited with her old team — for better or worse.",
       "digital_release_date": "2026-09-10"
-    },
-    {
-      "slug": "3vs1j-drawn-together",
-      "imdb_id": "tt36073210",
-      "title": "Drawn Together",
-      "year": 2026,
-      "score": 5,
-      "poster_path": "6rpvddXbaQPOi0fB2HKWbZ3uUSg.jpg",
-      "description": "Marfil, daughter of a powerful Spanish businessman, sees her life in New York turned upside down when she is kidnapped and released without explanation. Her father hires Sebastian Moore as bodyguard and, forced to spend every minute together, an inevitable attraction ignites in a world where nothing is as it seems.",
-      "digital_release_date": "2026-09-09"
     }
   ]
 }
