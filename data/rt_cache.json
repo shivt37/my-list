@@ -3989,14 +3989,14 @@
   },
   "m/nate_bargatze_good_for_nathan": {
     "type": "movie",
-    "imdb": null,
+    "imdb": "tt50828463",
     "tmdb": "1824177",
     "title": "Nate Bargatze: Good for Nathan",
     "date": "2026"
   },
   "m/the_buffalo_miracle": {
     "type": "movie",
-    "imdb": null,
+    "imdb": "tt45117594",
     "tmdb": "1764131",
     "title": "The Buffalo Miracle",
     "date": "2026"
@@ -4023,6 +4023,85 @@
     "tmdb": null,
     "title": "Shang-Chi and the Legend of the Ten Rings",
     "date": "2021",
+    "kind": "movie"
+  },
+  "m/big_girls_dont_cry_2026": {
+    "type": "movie",
+    "imdb": "tt36867663",
+    "tmdb": null,
+    "title": "Big Girls Don't Cry",
+    "date": "2026",
+    "kind": "movie"
+  },
+  "m/the_scout_2025": {
+    "type": "movie",
+    "imdb": "tt36590599",
+    "tmdb": null,
+    "title": "The Scout",
+    "date": "2026",
+    "kind": "movie"
+  },
+  "m/la_bola_negra": {
+    "type": "movie",
+    "imdb": "tt35511966",
+    "tmdb": null,
+    "title": "La Bola Negra",
+    "date": "2026",
+    "kind": "movie"
+  },
+  "m/street_fighter_2026": {
+    "type": "movie",
+    "imdb": "tt27419420",
+    "tmdb": null,
+    "title": "Street Fighter",
+    "date": "2026",
+    "kind": "movie"
+  },
+  "tv/fool_night": {
+    "type": "series",
+    "imdb": "tt43613803",
+    "tmdb": null,
+    "title": "Fool Night",
+    "date": "2026-11-26"
+  },
+  "m/whalefall": {
+    "type": "movie",
+    "imdb": "tt28535715",
+    "tmdb": null,
+    "title": "Whalefall",
+    "date": "2026",
+    "kind": "movie"
+  },
+  "m/remarkably_bright_creatures": {
+    "type": "movie",
+    "imdb": "tt33100314",
+    "tmdb": null,
+    "title": "Remarkably Bright Creatures",
+    "date": "2026",
+    "kind": "movie"
+  },
+  "m/klaus": {
+    "type": "movie",
+    "imdb": "tt4729430",
+    "tmdb": null,
+    "title": "Klaus",
+    "date": "2019",
+    "kind": "movie"
+  },
+  "m/shop_around_the_corner": {
+    "type": "movie",
+    "imdb": "tt0033045",
+    "tmdb": null,
+    "title": "The Shop Around the Corner",
+    "date": "1940",
+    "kind": "movie"
+  },
+  "m/blade_runner": {
+    "type": "movie",
+    "imdb": "tt0083658",
+    "tmdb": null,
+    "title": "Blade Runner",
+    "date": "1982",
     "kind": "movie"
   }
 }
