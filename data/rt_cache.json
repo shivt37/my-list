@@ -4103,5 +4103,37 @@
     "title": "Blade Runner",
     "date": "1982",
     "kind": "movie"
+  },
+  "m/flight_risk_2024": {
+    "type": "movie",
+    "imdb": "tt10078772",
+    "tmdb": null,
+    "title": "Flight Risk",
+    "date": "2025",
+    "kind": "movie"
+  },
+  "tv/pride_and_prejudice_2026": {
+    "type": "series",
+    "imdb": "tt36475261",
+    "tmdb": null,
+    "title": "Pride and Prejudice",
+    "date": "2026-12-03",
+    "kind": "tvMiniSeries"
+  },
+  "tv/trinity_2026": {
+    "type": "series",
+    "imdb": "tt37433759",
+    "tmdb": null,
+    "title": "Trinity",
+    "date": "2026-12-01",
+    "kind": "tvSeries"
+  },
+  "tv/bad_monkey": {
+    "type": "series",
+    "imdb": "tt15203646",
+    "tmdb": null,
+    "title": "Bad Monkey",
+    "date": "2024-08-13",
+    "kind": "tvSeries"
   }
 }
