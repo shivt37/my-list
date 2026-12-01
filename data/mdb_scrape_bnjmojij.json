@@ -2,8 +2,18 @@
   "catalog_id": "mdb_scrape_bnjmojij",
   "name": "Latest Movie (Digital Releases)",
   "type": "movie",
-  "scraped_at": 1796040054903,
+  "scraped_at": 1796083255394,
   "items": [
+    {
+      "slug": "3d42y-whalefall",
+      "imdb_id": "tt28535715",
+      "title": "Whalefall",
+      "year": 2026,
+      "score": 7,
+      "poster_path": "vjTYUTgh9nO88i6HZ4YPRhiFL05.jpg",
+      "description": "Following the death of his father, Jay Gardiner goes diving off the central Coast of California in search of his remains, but is swallowed by a massive sperm whale. While trapped inside its belly with only one hour of oxygen left, Jay comes to realize that the hard-earned lessons his father imparted may be the key to his escape.",
+      "digital_release_date": "2026-12-01"
+    },
     {
       "slug": "3ed3g-drishyam-the-conclusion",
       "imdb_id": "tt27050858",
@@ -1165,6 +1175,16 @@
       "digital_release_date": "2026-09-29"
     },
     {
+      "slug": "3k2en-mononoke-the-movie-chapter-iii-the-curse-of-the-serpent",
+      "imdb_id": "tt36282134",
+      "title": "Mononoke the Movie: Chapter III - The Curse of the Serpent",
+      "year": 2026,
+      "score": 8,
+      "poster_path": "nANxmUdcF2cyBNjBMeG1LaXnw0n.jpg",
+      "description": "When tragedy strikes within the walls of the Ōoku, twisted human passions and festering grudges spawn the Medicine Seller's most fearsome opponent yet.",
+      "digital_release_date": "2026-09-29"
+    },
+    {
       "slug": "45dwq-bombay-stories",
       "imdb_id": "tt42481138",
       "title": "BOMBAY STORIES",
@@ -1422,26 +1442,6 @@
       "score": 8,
       "poster_path": "uwZF5guNR5EnXkjIVTk4UPTVGiS.jpg",
       "description": "A 19-year-old Anthony Bourdain travels to Provincetown and stumbles into the chaotic world of a restaurant kitchen, setting off a summer that will shape the course of his life.",
-      "digital_release_date": "2026-09-15"
-    },
-    {
-      "slug": "3uut9-nimrods",
-      "imdb_id": "tt34895535",
-      "title": "Nimrods",
-      "year": 2026,
-      "score": 6,
-      "poster_path": "4h2WtFCLZPXbydbpi248uqOT9yz.jpg",
-      "description": "Three friends journey from Kansas City to Los Angeles, mistakenly believing that their band is opening for Green Day on New Year’s Eve.",
-      "digital_release_date": "2026-09-15"
-    },
-    {
-      "slug": "41f8l-maigret-and-the-dead-lover",
-      "imdb_id": "tt33509147",
-      "title": "Maigret and the Dead Lover",
-      "year": 2026,
-      "score": 4,
-      "poster_path": "siGwXsTqwSBC9VcbDM4tdhb1qLo.jpg",
-      "description": "Commissioner Maigret rushes to the Quai d’Orsay with Lieutenant Janvier. There, they find Mademoiselle Larrieu in a state of shock. That very morning, she discovered the bullet-riddled body of Mr. Berthier-Lagès, a renowned former ambassador whom she had served as a housekeeper for 46 years. While searching the victim's apartment, Maigret and Janvier uncover hundreds of letters. The diplomat had maintained a fifty-year-long love correspondence with a certain Princess of Vuynes, whose husband - by a strange coincidence - had died just a few days earlier. As he confronts the various members of the two families and the suspicious silence of Mademoiselle Larrieu, Maigret finds himself faced with surprise after surprise, watching his certainties crumble - until the solution to the mystery finally hits him in the face at the very last moment...",
       "digital_release_date": "2026-09-15"
     }
   ]
