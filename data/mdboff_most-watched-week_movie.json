@@ -2,7 +2,7 @@
   "catalog_id": "mdboff_most-watched-week_movie",
   "name": "Most Watched Movies & Shows (Past Week)",
   "type": "movie",
-  "scraped_at": 1796083324596,
+  "scraped_at": 1796083549605,
   "items": [
     {
       "imdb_id": "tt45368240",
@@ -185,8 +185,24 @@
       "type": "movie",
       "title": "Drishyam: The Conclusion",
       "year": 2026,
-      "release_date": "2026-10-02",
+      "release_date": "2026-10-01",
       "poster": "https://image.tmdb.org/t/p/w200/6IEboqn0dKnUbu1AlWPuXLzgEtu.jpg"
+    },
+    {
+      "imdb_id": "tt1951266",
+      "type": "movie",
+      "title": "The Hunger Games: Mockingjay - Part 2",
+      "year": 2015,
+      "release_date": "2015-11-18",
+      "poster": "https://image.tmdb.org/t/p/w200/lImKHDfExAulp16grYm8zD5eONE.jpg"
+    },
+    {
+      "imdb_id": "tt27165187",
+      "type": "movie",
+      "title": "The End of Oak Street",
+      "year": 2026,
+      "release_date": "2026-08-12",
+      "poster": "https://image.tmdb.org/t/p/w200/7DmtuAK5gYGlMFA45Oxkl1bEpIC.jpg"
     },
     {
       "imdb_id": "tt1951266",
