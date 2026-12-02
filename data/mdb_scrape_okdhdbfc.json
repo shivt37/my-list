@@ -2,8 +2,18 @@
   "catalog_id": "mdb_scrape_okdhdbfc",
   "name": "Latest Shows",
   "type": "series",
-  "scraped_at": 1796126493257,
+  "scraped_at": 1796169701636,
   "items": [
+    {
+      "slug": "433yk-toos-the-van-der-valk-kidnapping",
+      "imdb_id": "tt38681811",
+      "title": "Toos: The Van der Valk Kidnapping",
+      "year": 2026,
+      "score": null,
+      "poster_path": "wVMnb4zWFeLGUJF7y6SqNbXSgV6.jpg",
+      "description": "1982. When the matriarch of a Dutch hotel empire is kidnapped for ransom, her family launches a desperate effort to free her.",
+      "first_air_date": "2026-11-26"
+    },
     {
       "slug": "2vsfw-blade-runner-2099",
       "imdb_id": "tt18224594",
@@ -33,6 +43,16 @@
       "poster_path": "449rpusr7ZtAqSsLcYHXqiIJfw7.jpg",
       "description": "An accident, a deadly fight or an elaborate cover-up? This true-crime series digs into the murder trials of Karen Read that sparked viral conspiracies.",
       "first_air_date": "2026-11-23"
+    },
+    {
+      "slug": "45mhx-the-witch-farm",
+      "imdb_id": "tt41492493",
+      "title": "The Witch Farm",
+      "year": 2026,
+      "score": null,
+      "poster_path": "hglk1OHLnaqZkaEcqK8maEJP1t4.jpg",
+      "description": "Follows Bill and Liz Rich who move to a remote Welsh farmhouse in 1989 for a fresh start, but after Liz sees a ghostly figure during a traumatic home birth, they face escalating paranormal disturbances.",
+      "first_air_date": "2026-11-22"
     },
     {
       "slug": "43srv-the-altruists",
@@ -183,6 +203,16 @@
       "poster_path": "rKyjcuSbsDDDcIisa6cx5k5yQNa.jpg",
       "description": "Beth Holloway, Natalee's mother, tells the full, definitive story of the case that's haunted her for the past 20 years - from the day of Natalee's disappearance to the dramatic confession two decades later.",
       "first_air_date": "2026-11-04"
+    },
+    {
+      "slug": "2xhu0-blue-planet-iii",
+      "imdb_id": "tt40002142",
+      "title": "Blue Planet III",
+      "year": 2026,
+      "score": null,
+      "poster_path": "3K7dHJvcGy8RJNh46xZJcLmwfSJ.jpg",
+      "description": "The third series of this nature documentary uses the very latest in underwater filming techniques to reveal brand new and untold stories from magical underwater worlds focusing on five major underwater habitats: the tropical seas, temperate seas, polar seas, high seas and deep seas. Venture deeper beneath the waves. David Attenborough reveals ocean life more surprising, more intelligent and more precious than we ever realised.",
+      "first_air_date": "2026-11-01"
     },
     {
       "slug": "3keoi-akka",
@@ -420,7 +450,7 @@
       "title": "Dustfall",
       "year": 2026,
       "score": 5,
-      "poster_path": "a7LdXshL4vuCA3LWB2gNNckBIpO.jpg",
+      "poster_path": "dZNBYsSOoXmXI36Cz9Ram6Qy2AJ.jpg",
       "description": "Seasoned detective Tig returns to her hometown of North Gap after years in the city, and uncovers a string of drink-spiking assaults, the case is turned on its head when a primary suspect is found murdered.",
       "first_air_date": "2026-10-11"
     },
@@ -1413,36 +1443,6 @@
       "poster_path": "qnOYQ6uqxj5HEuXtVf1vSZicok.jpg",
       "description": "A historical exploration about the eruption of Vesuvius in 79 A.D. and the preserved Roman city it left behind.",
       "first_air_date": "2026-07-22"
-    },
-    {
-      "slug": "3rruz-elite-force",
-      "imdb_id": "tt35495063",
-      "title": "Elite Force",
-      "year": 2026,
-      "score": 6,
-      "poster_path": "ymjYmuHG4Af93fcoF0NKwx9Rovb.jpg",
-      "description": "After an unprecedented attack on his unit, a high-ranking officer set to leave the field leads a perilous mission that forces him to confront his past.",
-      "first_air_date": "2026-07-22"
-    },
-    {
-      "slug": "44s20-treasure-dirt",
-      "imdb_id": "tt38990474",
-      "title": "Treasure & Dirt",
-      "year": 2026,
-      "score": null,
-      "poster_path": "v8hb74CKH7R2fUNXqpRiME2UZBQ.jpg",
-      "description": "When a headless torso is found deep inside an opal mine, Ivan Lucic and Nell Buchanan are seconded to the desolate outback mining town of Nullah where law and order is optional.",
-      "first_air_date": "2026-07-19"
-    },
-    {
-      "slug": "3xzbh-the-map-of-longing",
-      "imdb_id": "tt36495086",
-      "title": "The Map of Longing",
-      "year": 2026,
-      "score": 7,
-      "poster_path": "wcgjZ7koqOYDcKUn6DmnNolqmUS.jpg",
-      "description": "Before her death, Lucy creates a game for her sister, Greta, pushing her into a journey of self-discovery — and toward the charming Will Tucker.",
-      "first_air_date": "2026-07-17"
     }
   ]
 }
