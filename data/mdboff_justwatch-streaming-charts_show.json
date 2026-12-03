@@ -2,7 +2,7 @@
   "catalog_id": "mdboff_justwatch-streaming-charts_show",
   "name": "JustWatch Streaming Charts Movies & Shows",
   "type": "series",
-  "scraped_at": 1796212913389,
+  "scraped_at": 1796256134977,
   "items": [
     {
       "imdb_id": "tt18224594",
@@ -253,6 +253,14 @@
       "poster": "https://image.tmdb.org/t/p/w200/AtCR5LMuvwepTi1kipKq878Rbuq.jpg"
     },
     {
+      "imdb_id": "tt37433759",
+      "type": "series",
+      "title": "Trinity",
+      "year": 2026,
+      "release_date": "2026-12-01",
+      "poster": "https://image.tmdb.org/t/p/w200/d5n8wccPZ9UVr4Qx8SpYvXCER4R.jpg"
+    },
+    {
       "imdb_id": "tt33332385",
       "type": "series",
       "title": "Widow's Bay",
@@ -314,7 +322,7 @@
       "title": "Fool Night",
       "year": 2026,
       "release_date": "2026-11-26",
-      "poster": "https://image.tmdb.org/t/p/w200/1FykcZrDyw4wZFvHndtu53tDnZ6.jpg"
+      "poster": "https://image.tmdb.org/t/p/w200/qZb0FSpnL1vJSNl742oupBOIE3Z.jpg"
     },
     {
       "imdb_id": "tt5622316",
@@ -1163,14 +1171,6 @@
       "year": 2015,
       "release_date": "2015-07-28",
       "poster": "https://image.tmdb.org/t/p/w200/3dD3EdDy3Br06YU6j40ddVH7EVW.jpg"
-    },
-    {
-      "imdb_id": "tt10574236",
-      "type": "series",
-      "title": "Station Eleven",
-      "year": 2021,
-      "release_date": "2021-12-16",
-      "poster": "https://image.tmdb.org/t/p/w200/xWlhMOzRxUpu4uzkWcDQOaESCE.jpg"
     }
   ]
 }
