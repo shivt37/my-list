@@ -1,6 +1,10 @@
-fastapi>=0.68.0
-uvicorn>=0.15.0
-pydantic>=2.0.0
+# Pinned to the versions verified working (the newest FastAPI's telemetry
+# module raises TypeError with the uvicorn here on Python 3.12 - a version
+# skew, not our code).
+fastapi==0.115.0
+starlette==0.38.6
+uvicorn==0.30.6
+pydantic==2.13.4
 DrissionPage>=4.1.1.4,<4.2
 python-socks[asyncio]>=2.5
 curl_cffi
