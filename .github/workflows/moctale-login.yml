@@ -28,10 +28,12 @@ jobs:
           wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
           sudo apt-get install -y -qq ./google-chrome-stable_current_amd64.deb
           google-chrome --version
-          # PINNED to a verified commit: an upstream push must not silently
-          # change the solver under us. Bump deliberately after re-testing.
+          # Clone the PINNED upstream solver, then apply our vendored /login
+          # patch (scripts/moctale-solver-patch) - no fork, no second repo.
           git clone https://github.com/sarperavci/CloudflareBypassForScraping.git "$RUNNER_TEMP/cbfs"
           git -C "$RUNNER_TEMP/cbfs" checkout dab3ffbc2198673ef331f6dba388cf6b75edd0a8
+          python "$GITHUB_WORKSPACE/scripts/moctale-solver-patch/apply.py" "$RUNNER_TEMP/cbfs"
+          ls "$RUNNER_TEMP/cbfs/cf_bypasser/core/login.py"
           python -m pip install -q -r "$RUNNER_TEMP/cbfs/server_requirements.txt"
           python -m pip install -q --force-reinstall "websocket-client>=1.7"
 
@@ -49,8 +51,10 @@ jobs:
           python server.py --host 127.0.0.1 --port 8000 --browsers 1 --headless &
           SOLVER_PID=$!
           trap "kill $SOLVER_PID 2>/dev/null || true" EXIT
-          for i in $(seq 1 45); do
-            curl -sf "http://127.0.0.1:8000/turnstile?url=https://www.moctale.in/login&sitekey=0x4AAAAAABs1A7NneihAh2wg" -o /dev/null && break
+          # wait for /login to exist + respond (a 400 on an empty body is fine)
+          for i in $(seq 1 60); do
+            CODE=$(curl -s -o /dev/null -w '%{http_code}' -X POST "http://127.0.0.1:8000/login" -H 'content-type: application/json' -d '{}' || echo 000)
+            [ "$CODE" != "000" ] && [ "$CODE" != "404" ] && break
             sleep 2
           done
           cd "$GITHUB_WORKSPACE"
