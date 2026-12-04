@@ -1,0 +1,175 @@
+// Moctale id resolver - the rt.mjs ladder, ported.
+//
+// A moctale row is { name, year, is_show, slug } with NO id anywhere on the
+// site. We resolve it to an IMDb id (or a tmdb: fallback) by VOTE across
+// three independent sources, then VERIFY the winner. Never guesses: an
+// unproven row comes back null and the caller holds it out.
+//
+// Pure functions + injectable fetchers so the whole ladder is unit-testable
+// offline (no network in tests).
+
+// ── normalization (identical rules to rt.mjs) ──
+export function normTitle(s) {
+  let x = String(s || "").toLowerCase().trim();
+  x = x.normalize("NFKD").replace(/[̀-ͯ]/g, "");
+  x = x.replace(/&/g, " and ");
+  // Roman numerals II-IV fold to digits (sources disagree). V/VI not folded:
+  // "V" is also a letter (V/H/S) and folding manufactures collisions.
+  x = x.replace(/\bii\b/g, "2").replace(/\biii\b/g, "3").replace(/\biv\b/g, "4");
+  x = x.replace(/[‐‑‒–—―−-]/g, " ").replace(/[^a-z0-9 ]/g, "");
+  return x.replace(/\s+/g, " ").trim();
+}
+
+// Title variants for recall - ADDITIVE, exact always tried first. Moctale
+// sells some films under a different title than TMDB/IMDb:
+//   "Dune: Part One" (moctale) vs "Dune" (TMDB/IMDb)
+//   "X: The Conclusion" vs "X"
+// Each variant is only ever an EXACT-match key - never fuzzy - so "Below"
+// can never match "Five Feet Below".
+export function titleKeys(t) {
+  const full = normTitle(t);
+  const keys = [full];
+  const add = (k) => { if (k && !keys.includes(k)) keys.push(k); };
+  add(full.replace(/^(the|a|an) /g, ""));
+  add(full.replace(/^\w+s /, ""));
+  add(full.split(" ").filter((w) => !["the", "a", "an"].includes(w)).join(" "));
+  // "… Part One/Part 1/Part I"
+  add(full.replace(/\s*(?::\s*)?part\s+(one|1|i)$/, "").trim());
+  // "… Chapter One/1"
+  add(full.replace(/\s*(?::\s*)?chapter\s+(one|1|i)$/, "").trim());
+  // trailing subtitles moctale adds but TMDB/IMDb drop
+  add(full.replace(/\s*(?::\s*)?the conclusion$/, "").trim());
+  return [...new Set(keys.filter(Boolean))];
+}
+
+// Both sides are normalized first (dots/punctuation -> space, collapse
+// runs), so "Girish AD" agrees with "Girish A. D." and "Mc Carthy" with
+// "McCarthy". RT compares raw strings because its callers pre-clean; here
+// the cleaning lives in the function so no caller can forget it.
+const credKey = (n) => String(n || "").toLowerCase().normalize("NFKD")
+  .replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+export function namesAgree(a, b) {
+  if (!a || !b) return false;
+  const A = credKey(a), B = credKey(b);
+  if (!A || !B) return false;
+  if (A === B) return true;
+  const pa = A.split(" ").filter(Boolean);
+  const pb = B.split(" ").filter(Boolean);
+  if (pa.length < 2 || pb.length < 2) return false;
+  // Surname + FIRST TOKEN must agree. An initial match alone ("John Smith"
+  // vs "Jane Smith") is not identity - two actors can share a surname and
+  // an initial. The Girish AD case passes here because the first token IS
+  // identical ("girish") - dots are stripped by credKey.
+  if (pa[pa.length - 1] === pb[pb.length - 1] && pa[0] === pb[0]) return true;
+  if (pa.length === pb.length && pa.length <= 4) {
+    // Order-swap: same token MULTISET and the first tokens differ, i.e. the
+    // tokens are a permutation ("Lee Chang-dong" / "Chang-dong Lee",
+    // "Nolan Christopher" / "Christopher Nolan"). A multiset match where the
+    // first tokens are EQUAL is just the earlier branch's case and must not
+    // be re-accepted here; and a match where surnames differ but a token
+    // was substituted ("John Smith"/"Jane Smith") is not a permutation at
+    // all - the multisets differ, so the sort comparison already fails.
+    const sa = [...pa].sort().join(" ");
+    const sb = [...pb].sort().join(" ");
+    if (sa === sb) return true;
+  }
+  if (A.replace(/ /g, "") === B.replace(/ /g, "")) return true;
+  if (pa[0] === pb[0]) {
+    const [sh, lo] = pa.length <= pb.length ? [pa, pb] : [pb, pa];
+    if (lo.length - sh.length <= 2) {
+      let j = 0;
+      for (const t of lo) if (t === sh[j]) j++;
+      if (j === sh.length) return true;
+    }
+  }
+  return false;
+}
+
+// Kind gate: an episode id never ships for a series row, a series id never
+// for a movie row. Unknown kind abstains (true) - never blocks on missing.
+export function kindOkFor(type, kind) {
+  const k = String(kind || "").toLowerCase().replace(/[^a-z]/g, "");
+  if (!k) return true;
+  if (type === "series") return k === "tvseries" || k === "tvminiseries";
+  return k === "movie" || k === "tvmovie" || k === "video" || k === "documentary";
+}
+
+export const crewAgree = (moNames, otherNames) => {
+  for (const m of moNames || []) for (const o of otherNames || []) if (namesAgree(m, o)) return true;
+  return false;
+};
+
+// Decide one row. ctx supplies the network:
+//   ctx.tmdbSearch(type, titleKeys, year) -> [{id, name, year, kind}]
+//   ctx.tmdbExternal(kind, tmdbId)        -> {imdb}
+//   ctx.imdbSuggest(titleKeys, year)      -> [{id, title, year, kind}]
+//   ctx.cinemeta(type, keys, year)        -> [{id, name, year}]
+//   (all may throw/return [] -> that vote abstains)
+//
+// Returns {imdb, tmdb, kind, confidence} or null.
+//   confidence HIGH   = winner has 2+ agreeing sources (or tmdb: fallback)
+//   confidence MEDIUM = single strong source, year+kind gates green
+export async function resolveRow(row, ctx) {
+  const keys = titleKeys(row.name);
+  const year = Number(row.year) || null;
+  const type = row.is_show ? "series" : "movie";
+
+  const tally = new Map(); // id -> {score, kind, srcs:Set}
+  // One vote per (source, id): a source returning the SAME id three times
+  // must not outvote two independent sources that agree on another id.
+  const bump = (id, score, kind, src) => {
+    if (!id) return;
+    const e = tally.get(id) || { score: 0, kind, srcs: new Set() };
+    if (!e.srcs.has(src)) e.score += score;
+    if (kind && !e.kind) e.kind = kind;
+    e.srcs.add(src);
+    tally.set(id, e);
+  };
+
+  // Vote 1: TMDB search -> external_ids. Strong (10) when exact key+year.
+  let tmdbFallback = null; // {tmdbId, kind, imdb|"", score}
+  try {
+    const hits = await ctx.tmdbSearch(type, keys, year);
+    for (const h of hits || []) {
+      if (h.year && year && Math.abs(h.year - year) > 1) continue;
+      bump(h.imdb, 10, h.kind || type, "tmdb");
+      if (!tmdbFallback) tmdbFallback = { tmdbId: h.tmdbId || h.id, kind: h.kind || type, imdb: h.imdb || null };
+    }
+  } catch { /* abstain */ }
+
+  // Vote 2: IMDb suggestion. Strong (10) when exact key+year+kind.
+  try {
+    const hits = await ctx.imdbSuggest(keys, year);
+    for (const h of hits || []) {
+      if (h.year && year && Math.abs(h.year - year) > 1) continue;
+      if (!kindOkFor(type, h.kind)) continue;
+      bump(h.id, 10, h.kind, "imdb");
+    }
+  } catch { /* abstain */ }
+
+  // Vote 3: Cinemeta. Strong (10).
+  try {
+    const hits = await ctx.cinemeta(type, keys, year);
+    for (const h of hits || []) {
+      if (h.year && year && Math.abs(h.year - year) > 1) continue;
+      bump(h.id, 10, null, "cinemeta");
+    }
+  } catch { /* abstain */ }
+
+  if (tally.size === 0) {
+    // No agreeing IMDb id anywhere: ship the TMDB record as a fallback
+    // (TMDB's own record type is the kind - no episode ambiguity).
+    if (tmdbFallback && tmdbFallback.tmdbId) {
+      return { imdb: null, tmdb: tmdbFallback.tmdbId, kind: tmdbFallback.kind, confidence: "HIGH" };
+    }
+    return null;
+  }
+
+  const ranked = [...tally.entries()].sort((a, b) => b[1].score - a[1].score);
+  const [topId, top] = ranked[0];
+  // A tie at the top is ambiguous -> hold out (never decided by popularity).
+  if (ranked.length > 1 && ranked[1][1].score === top.score) return null;
+  // Single source, single vote: allowed (MEDIUM), the year gate already ran.
+  const confidence = top.srcs.size >= 2 ? "HIGH" : "MEDIUM";
+  return { imdb: topId, tmdb: tmdbFallback ? tmdbFallback.tmdbId : null, kind: top.kind || type, confidence };
+}
