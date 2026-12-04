@@ -44,10 +44,10 @@ async def main():
             try:
                 import pyautogui
                 pyautogui.FAILSAFE = False
-                info = await page.evaluate("""(function(){
+                raw = await page.evaluate("""JSON.stringify((function(){
                     const out=[]; document.querySelectorAll('iframe').forEach(function(f){const b=f.getBoundingClientRect(); if(b.width>50) out.push({x:b.x,y:b.y,w:b.width,h:b.height,src:(f.src||'').slice(0,60)});});
-                    return {title:document.title, iframes:out, turnstileResp: !!document.querySelector('input[name="cf-turnstile-response"]')};})()""", return_by_value=True)
-                info = getattr(info, "value", info) or {}
+                    return {title:document.title, iframes:out, turnstileResp: !!document.querySelector('input[name="cf-turnstile-response"]')};})())""")
+                info = json.loads(raw) if isinstance(raw, str) else {}
                 log("state:", json.dumps(info)[:300])
                 for fr in (info.get("iframes") or []):
                     if "challenges.cloudflare" in fr.get("src", "") or fr.get("w", 0) > 250:
