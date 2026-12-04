@@ -44,16 +44,14 @@ async def main():
             try:
                 import pyautogui
                 pyautogui.FAILSAFE = False
-                geo_raw = await page.evaluate("""(function(){
-                    const resp=document.querySelector('input[name="cf-turnstile-response"]');
-                    let wrap=null;if(resp){let n=resp.parentElement;while(n&&!wrap){if(n.querySelector('iframe'))wrap=n;n=n.parentElement;}}
-                    const b=wrap?wrap.getBoundingClientRect():null;
-                    return b?{x:b.x,y:b.y,w:b.width,h:b.height,sx:screenX,sy:screenY}:null;})()""", return_by_value=True)
-                geo = getattr(geo_raw, "value", geo_raw)
-                log("geo:", json.dumps(geo)[:120] if geo else "null")
-                if geo:
-                    for _ in range(4):
-                        pyautogui.moveTo(geo["sx"] + geo["x"] + 28, geo["sy"] + geo["y"] + geo["h"] / 2, duration=0.5)
+                info = await page.evaluate("""(function(){
+                    const out=[]; document.querySelectorAll('iframe').forEach(function(f){const b=f.getBoundingClientRect(); if(b.width>50) out.push({x:b.x,y:b.y,w:b.width,h:b.height,src:(f.src||'').slice(0,60)});});
+                    return {title:document.title, iframes:out, turnstileResp: !!document.querySelector('input[name="cf-turnstile-response"]')};})()""", return_by_value=True)
+                info = getattr(info, "value", info) or {}
+                log("state:", json.dumps(info)[:300])
+                for fr in (info.get("iframes") or []):
+                    if "challenges.cloudflare" in fr.get("src", "") or fr.get("w", 0) > 250:
+                        pyautogui.moveTo(fr["x"] + 30, fr["y"] + fr["h"] / 2, duration=0.5)
                         await page.sleep(0.3); pyautogui.click(); await page.sleep(5)
                         tok = await tok_len()
                         if tok: break
