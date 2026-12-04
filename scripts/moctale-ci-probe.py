@@ -1,0 +1,71 @@
+"""CI probe: prove moctale login works on GitHub Actions Ubuntu + Xvfb.
+Prints ONLY pass/fail milestones and counts. NEVER prints credentials or tokens.
+"""
+import asyncio, os, sys, json, traceback
+
+BASE = "https://www.moctale.in"
+USER = os.environ.get("MOCTALE_USER", "")
+PASS = os.environ.get("MOCTALE_PASS", "")
+
+def log(*a): print(*a, flush=True)
+
+async def main():
+    import nodriver as uc
+    if not USER or not PASS:
+        log("MISSING secrets"); return 1
+    log("creds present (user chars:", len(USER), "pass chars:", len(PASS), ")")
+
+    browser = await uc.start(headless=False, browser_args=[
+        "--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu",
+        "--window-position=0,0", "--window-size=1280,1024", "--lang=en-US"], lang="en-US")
+    try:
+        page = await browser.get(BASE + "/login", new_tab=False) if False else await browser.get(BASE + "/login")
+        await page.sleep(8)
+        log("title:", await page.evaluate("document.title"))
+
+        # Username tab
+        await page.evaluate("""(function(){const b=[...document.querySelectorAll('button[type=button]')].find(x=>/^username$/i.test(x.textContent.trim()));if(b)b.click();})()""")
+        await page.sleep(1)
+
+        # Turnstile token (auto-solve in headed/xvfb)
+        tok = 0
+        for i in range(25):
+            tok = await page.evaluate('(document.querySelector(\'input[name="cf-turnstile-response"]\')||{}).value?.length || 0') or 0
+            if tok: break
+            await page.sleep(2)
+        log("TURNSTILE:", "solved len=%d" % tok if tok else "FAILED")
+        if not tok:
+            await page.save_screenshot("moctale-notoken.png"); return 1
+
+        # Fill + submit
+        await page.evaluate("""(function(u,p){
+            const set=(el,v)=>{const d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+                d.set.call(el,v);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));};
+            set(document.querySelector('input[name="username"]'),u);
+            set(document.querySelector('input[name="password"]'),p);
+            document.querySelector('button[type="submit"]').click();
+        })(%s,%s)""" % (json.dumps(USER), json.dumps(PASS)))
+        await page.sleep(8000)
+
+        sess = await page.evaluate('fetch("/api/identity/check/session",{credentials:"include"}).then(r=>r.text())', await_promise=True)
+        log("SESSION:", str(sess)[:60])
+        authed = "valid" in str(sess).lower()
+
+        # Gated checks: Top 100 + discover + franchise items
+        top = await page.evaluate('fetch("/api/activity/top-hundred?order_by=PERFECT&content_type=MOVIE",{credentials:"include"}).then(r=>r.ok?r.json().then(j=>j.length):-r.status)', await_promise=True)
+        disc = await page.evaluate('fetch("/api/library/content-discover?page=1&is_editor_choice=true",{credentials:"include"}).then(r=>r.ok?r.json().then(j=>j.count):-r.status)', await_promise=True)
+        fr = await page.evaluate('fetch("/api/explore/watchlist/7PXRKF14/content?page=1",{credentials:"include"}).then(r=>r.ok?r.json().then(j=>j.length):-r.status)', await_promise=True)
+        log("TOP100 count:", top)
+        log("DISCOVER(select) total:", disc)
+        log("FRANCHISE(MCU) items:", fr)
+
+        ok = authed and isinstance(top, int) and top >= 100 and isinstance(disc, int) and disc > 0 and isinstance(fr, int) and fr > 0
+        log("RESULT:", "PASS" if ok else "FAIL")
+        return 0 if ok else 1
+    except Exception:
+        log("EXC:", traceback.format_exc()[:800]); return 2
+    finally:
+        try: browser.stop()
+        except: pass
+
+sys.exit(asyncio.run(main()))

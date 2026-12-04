@@ -1,0 +1,31 @@
+name: Moctale CI Probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: apt deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb x11-utils xorg xserver-xorg-core libnss3 libatk-bridge2.0-0 libgtk-3-0 libgbm1 fonts-liberation
+          python -m pip install -q nodriver
+
+      - name: Run login probe under Xvfb
+        env:
+          MOCTALE_USER: ${{ secrets.MOCTALE_USER }}
+          MOCTALE_PASS: ${{ secrets.MOCTALE_PASS }}
+        run: |
+          xvfb-run -a -s "-screen 0 1280x1024x24" python scripts/moctale-ci-probe.py
