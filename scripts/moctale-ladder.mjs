@@ -91,7 +91,7 @@ export function kindOkFor(type, kind) {
   const k = String(kind || "").toLowerCase().replace(/[^a-z]/g, "");
   if (!k) return true;
   if (type === "series") return k === "tvseries" || k === "tvminiseries";
-  return k === "movie" || k === "tvmovie" || k === "video" || k === "documentary";
+  return k === "movie" || k === "tvmovie" || k === "video" || k === "documentary" || k === "tvspecial" || k === "tvshort" || k === "short";
 }
 
 export const crewAgree = (moNames, otherNames) => {
@@ -132,7 +132,9 @@ export async function resolveRow(row, ctx) {
     const hits = await ctx.tmdbSearch(type, keys, year);
     for (const h of hits || []) {
       if (h.year && year && Math.abs(h.year - year) > 1) continue;
-      bump(h.imdb, 10, h.kind || type, "tmdb");
+      // A weak (title-drifted, year-exact) TMDB hit counts 1, not 10 - it
+      // can never win alone, but a second agreeing source can lift it.
+      bump(h.imdb, h.weak ? 1 : 10, h.kind || type, "tmdb");
       if (!tmdbFallback) tmdbFallback = { tmdbId: h.tmdbId || h.id, kind: h.kind || type, imdb: h.imdb || null };
     }
   } catch { /* abstain */ }

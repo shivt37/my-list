@@ -324,10 +324,15 @@ export function makeCtx() {
         for (const r of (j.results || []).slice(0, 5)) {
           const name = r.title || r.name;
           const y = Number(String(r.release_date || r.first_air_date || "").slice(0, 4)) || null;
-          if (titleKeys(name).includes(key) === false && !titleKeys(name).some((k) => keys.includes(k))) continue;
+          const exact = titleKeys(name).some((k) => keys.includes(k));
+          // A one-word title drift (moctale "Stolen" = TMDB "Stolen Girl") with
+          // an EXACT year is still a real candidate - pass it as a WEAK vote so
+          // it needs a second source, never enough alone. Exact titles stay strong.
+          const sameYear = year && y === year;
+          if (!exact && !sameYear) continue;
           let imdb = null;
           try { await tmdbPace(); const ext = await tmdbGet(`/${kind === "series" ? "tv" : "movie"}/${r.id}/external_ids`); imdb = ext.imdb_id || null; } catch {}
-          out.push({ id: r.id, tmdbId: r.id, imdb, name, year: y, kind: kind === "series" ? "tvSeries" : "movie" });
+          out.push({ id: r.id, tmdbId: r.id, imdb, name, year: y, weak: !exact, kind: kind === "series" ? "tvSeries" : "movie" });
         }
         if (out.length) break;
       }
