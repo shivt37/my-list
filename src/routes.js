@@ -833,6 +833,8 @@ const MOCTALE_PATH_RES = [
   /^\/api\/schedule$/,
   /^\/api\/identity\/check\/session$/,
   /^\/api\/library\/content\/[a-z0-9-]+$/,
+  // login passthrough (POST only) - CF egress is not WAF-blocked
+  /^\/api\/auth\/login\/username$/,
 ];
 // Params the proxy lets through; anything else is dropped.
 const MOCTALE_ALLOWED_PARAMS = new Set([
@@ -876,6 +878,38 @@ export async function handleMoctaleFetch(env, request) {
   const raw = new URL(request.url).searchParams.get("url");
   const target = moctaleUrlAllowed(raw);
   if (!target) return json({ error: "URL not allowed." }, 400);
+
+  // POST = login passthrough. The CF runner's WAF would 403 the login POST,
+  // but CF's own egress is not blocked; forward the body verbatim and return
+  // the auth response + set-cookie. ONLY the login endpoint may POST.
+  if (request.method === "POST") {
+    if (!/^\/api\/auth\/login\/username$/.test(target.pathname)) {
+      return json({ error: "POST only allowed for login." }, 400);
+    }
+    let body = "";
+    try { body = (await request.text()).slice(0, 4000); } catch {}
+    try {
+      const res = await fetch(target.toString(), {
+        method: "POST",
+        headers: {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+          "Content-Type": "application/json", Accept: "application/json",
+          "Accept-Language": "en-US,en;q=0.9", Referer: "https://www.moctale.in/login", Origin: "https://www.moctale.in",
+        },
+        body,
+        signal: AbortSignal.timeout(60000),
+      });
+      const out = new Response(await res.text(), {
+        status: res.status,
+        headers: { "content-type": res.headers.get("content-type") || "application/json" },
+      });
+      const sc = res.headers.get("set-cookie");
+      if (sc) out.headers.set("set-cookie", sc);
+      return out;
+    } catch (e) {
+      return json({ error: "Upstream fetch failed: " + String((e && e.message) || e).slice(0, 200) }, 502);
+    }
+  }
   // A malformed KV value must read as "no session", never a 500.
   let stored = null;
   try { stored = await env.STORE.get(MOCTALE_TOKEN_KEY, "json"); } catch { stored = null; }

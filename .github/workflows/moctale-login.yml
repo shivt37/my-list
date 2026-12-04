@@ -41,6 +41,7 @@ jobs:
           MOCTALE_PASS: ${{ secrets.MOCTALE_PASS }}
           WORKER_ORIGIN: ${{ secrets.WORKER_ORIGIN }}
           ADMIN_PIN: ${{ secrets.ADMIN_PIN }}
+          MOCTALE_PROXY_KEY: ${{ secrets.MOCTALE_PROXY_KEY }}
           CF_BROWSER_PATH: /usr/bin/google-chrome
           SOLVER_DIR: ${{ runner.temp }}/cbfs
         run: |
