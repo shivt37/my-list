@@ -2,7 +2,7 @@
 Prints ONLY pass/fail milestones and counts. NEVER prints credentials or tokens.
 """
 import asyncio, os, sys, json, traceback, logging
-logging.basicConfig(level=logging.DEBUG, format="%(name)s %(levelname)s %(message)s")
+logging.basicConfig(level=logging.INFO, format="%(name)s %(levelname)s %(message)s")
 
 BASE = "https://www.moctale.in"
 USER = os.environ.get("MOCTALE_USER", "")
@@ -16,7 +16,10 @@ async def main():
         log("MISSING secrets"); return 1
     log("creds present (user chars:", len(USER), "pass chars:", len(PASS), ")")
 
-    browser = await uc.start(headless=False, no_sandbox=True, browser_args=[
+    import shutil as _sh
+    chrome = _sh.which("google-chrome") or _sh.which("google-chrome-stable") or "/usr/bin/google-chrome"
+    log("chrome path:", chrome)
+    browser = await uc.start(headless=False, no_sandbox=True, browser_executable_path=chrome, browser_args=[
         "--disable-dev-shm-usage", "--disable-gpu",
         "--window-position=0,0", "--window-size=1280,1024", "--lang=en-US"], lang="en-US")
     try:
