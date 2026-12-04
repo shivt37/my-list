@@ -17,10 +17,13 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: apt deps
+      - name: apt deps + Chrome
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb x11-utils xorg xserver-xorg-core libnss3 libatk-bridge2.0-0 libgtk-3-0 libgbm1 fonts-liberation
+          wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+          sudo apt-get install -y -qq ./google-chrome-stable_current_amd64.deb
+          google-chrome --version
           python -m pip install -q nodriver
 
       - name: Run login probe under Xvfb
