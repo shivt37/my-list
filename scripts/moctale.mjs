@@ -64,8 +64,14 @@ export async function proxyJson(pathAndQuery, origin = WORKER_ORIGIN) {
   for (let attempt = 1; attempt <= 4; attempt++) {
     const res = await fetch(url, { headers, signal: AbortSignal.timeout(120000) });
     if (res.status === 409) throw new Error("moctale session missing - the login workflow must run first");
-    if (res.status === 429 || res.status >= 500) {
-      if (attempt === 4) throw new Error(`proxy ${res.status} for ${pathAndQuery}`);
+    // 403 included: the worker URL's own Cloudflare edge occasionally serves a
+    // cold-IP "Just a moment" on the FIRST hit then stable 200s (same pattern
+    // rt.mjs retries). Retrying clears it.
+    if (res.status === 403 || res.status === 429 || res.status >= 500) {
+      if (attempt === 4) {
+        let tail = ""; try { tail = (await res.text()).slice(0, 120); } catch {}
+        throw new Error(`proxy ${res.status} for ${pathAndQuery} :: ${tail}`);
+      }
       const wait = 5000 * attempt * attempt;  // 5s, 20s, 45s
       console.warn(`  [retry] ${res.status} for ${pathAndQuery.slice(0, 40)} - waiting ${wait}ms`);
       await sleep(wait);
