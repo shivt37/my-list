@@ -537,8 +537,11 @@ export async function main({ ids = idsArg, action = actionArg, deleteIds = delet
         if ((i + 1) % 25 === 0 || i + 1 === rows.length) console.log(`  [progress] ${i + 1}/${rows.length}`);
       }
       if (!items.length) throw new Error(`all ${rows.length} rows unresolvable - refusing to overwrite`);
-      if (heldOut.length / rows.length > 0.1) {
-        throw new Error(`${heldOut.length}/${rows.length} rows unresolvable (>10%) - refusing partial overwrite: ${heldOut.slice(0, 3).join("; ")}`);
+      // Abort only on a SYSTEMIC block: >10% AND at least 5 rows. On a tiny
+      // list (say 6 rows) one legitimately ambiguous title must not kill the
+      // whole list - that is a real holdout, not a broken run.
+      if (heldOut.length / rows.length > 0.1 && heldOut.length >= 5) {
+        throw new Error(`${heldOut.length}/${rows.length} rows unresolvable (>10% and >=5) - refusing partial overwrite: ${heldOut.slice(0, 3).join("; ")}`);
       }
       if (heldOut.length) console.warn(`  [held-out] ${heldOut.length}: ${heldOut.slice(0, 5).join("; ")}`);
 
