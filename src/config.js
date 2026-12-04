@@ -22,6 +22,7 @@ const RUNS_SIMKL_KEY = "runs:simkl";
 const RUNS_TMDB_KEY = "runs:tmdb";
 const RUNS_TVSTATS_KEY = "runs:tvstats";
 const RUNS_RT_KEY = "runs:rt";
+const RUNS_MOCTALE_KEY = "runs:moctale";
 const RUNS_MAX = 30;
 const HEALED_KEY = "healed";
 const RANDOM_ID_CHARS = "abcdefghijklmnopqrstuvwxyz0123456789";
@@ -32,6 +33,8 @@ export function runsKeyFor(catalogId) {
   if (catalogId.startsWith("tmdb_")) return RUNS_TMDB_KEY;
   if (catalogId.startsWith("tvstats_")) return RUNS_TVSTATS_KEY;
   if (catalogId.startsWith("rt_")) return RUNS_RT_KEY;
+  // moctale type=all rows write _m/_s suffixed ids - match both.
+  if (catalogId.startsWith("moctale_")) return RUNS_MOCTALE_KEY;
   return RUNS_SCRAPER_KEY;
 }
 
@@ -40,6 +43,7 @@ export const SIMKL_RUNS_KEY = RUNS_SIMKL_KEY;
 export const TMDB_RUNS_KEY = RUNS_TMDB_KEY;
 export const TVSTATS_RUNS_KEY = RUNS_TVSTATS_KEY;
 export const RT_RUNS_KEY = RUNS_RT_KEY;
+export const MOCTALE_RUNS_KEY = RUNS_MOCTALE_KEY;
 
 // Single source of truth for the TMDB catalog-id string. The manifest,
 // catalog lookup, refresh routing, and status naming all build this same
@@ -65,7 +69,7 @@ export function randomScraperId(seedUrl) {
 }
 
 export function emptyConfig() {
-  return { tvstats: { lists: [] }, rt: { lists: [] }, scraper: { lists: [] }, official: { lists: [] }, simkl: { lists: [] }, tmdb: { lists: [] } };
+  return { tvstats: { lists: [] }, rt: { lists: [] }, moctale: { lists: [] }, scraper: { lists: [] }, official: { lists: [] }, simkl: { lists: [] }, tmdb: { lists: [] } };
 }
 
 // F3: configVersion = content hash of the config blob. Every save stamps
@@ -322,6 +326,126 @@ export function rtContentHash(list) {
     .slice(0, 16);
 }
 
+// ── Moctale module ──
+// v2 list model: one config row drives one list section.
+//   listType: explore | schedule | collection | ranking | franchise | discover
+//   type:     movie | series | all   (all => TWO Stremio catalogs, _m/_s)
+//   url:      the pasted moctale link (link-driven sections only)
+//   filters:  {rail} for explore, {scope,films,shows} for schedule
+//   maxItems: 0 = all, else 1..200
+// id = moctale_<8 lowercase alnum> derived from the row's identity, permanent.
+export const MAX_MOCTALE_LISTS = 30;
+const MOCTALE_LIST_TYPES = new Set(["explore", "schedule", "collection", "ranking", "franchise", "discover"]);
+const SANE_MOCTALE_ID = /^moctale_[a-z0-9]{8}$/;
+
+// Only these query params are ever forwarded to moctale - keeps a pasted
+// link from smuggling arbitrary params into the proxy path.
+const MOCTALE_LINK_PARAMS = new Set([
+  "type", "content_type", "sort_by", "is_editor_choice", "is_award_winner", "is_family_friendly",
+  "show_anime", "genre", "language", "country", "ott", "category", "age_rating", "min_reviews",
+  "month", "year", "timeFilter",
+]);
+
+// Strict allowlist parser for every link-driven section. Returns
+// {kind, code?, params, path?} or null for a foreign host / unknown path.
+// `returnTo` and other unknown params are dropped, never forwarded.
+export function parseMoctaleListLink(rawUrl) {
+  let u;
+  try { u = new URL(String(rawUrl || "")); } catch { return null; }
+  if (u.protocol !== "https:") return null;
+  if (u.hostname !== "moctale.in" && u.hostname !== "www.moctale.in") return null;
+  const path = u.pathname.replace(/\/+$/, "") || "/";
+  const params = {};
+  for (const [k, v] of u.searchParams) {
+    if (MOCTALE_LINK_PARAMS.has(k)) params[k] = String(v).slice(0, 120);
+  }
+  const collection = path.match(/^\/explore\/collection\/([A-Za-z0-9]{8})$/);
+  if (collection) return { kind: "collection", code: collection[1], params, path };
+  if (/^\/top-100\/[a-z0-9-]+$/.test(path) || /^\/monthly-ranking\/[a-z0-9-]+$/.test(path)) {
+    return { kind: "ranking", params, path };
+  }
+  if (path === "/discover") return { kind: "discover", params, path };
+  if (path === "/schedule") return { kind: "schedule", params, path };
+  return null;
+}
+
+export function moctaleIdFor(key) {
+  const seed = key || Math.random().toString(36).slice(2);
+  const hex = createHash("sha256").update(seed).digest("hex").slice(0, 8);
+  let out = "";
+  for (let i = 0; i < 8; i++) out += RANDOM_ID_CHARS[parseInt(hex[i], 16) % RANDOM_ID_CHARS.length];
+  return "moctale_" + out;
+}
+
+// Out-of-the-box default: one editorial rail (public data, no login needed).
+export function moctaleDefaults() {
+  return [
+    { listType: "explore", filters: { rail: "Editor's Pick Of The Week" }, type: "movie",
+      name: "Moctale Editor's Picks", maxItems: 25, enabled: true, url: "" },
+  ].map((s) => normalizeMoctaleList(s)).filter(Boolean);
+}
+
+// Unknown-shaped entries are dropped rather than healed. Link-driven
+// sections reject an unparseable link, so a bad paste can never reach the
+// scraper; schedule/explore need no link.
+export function normalizeMoctaleList(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  if (!MOCTALE_LIST_TYPES.has(raw.listType)) return null;
+  const type = raw.type === "movie" || raw.type === "series" ? raw.type : "all";
+  const url = String(raw.url || "").slice(0, 2000);
+  const parsed = url ? parseMoctaleListLink(url) : null;
+  const linkDriven = raw.listType === "collection" || raw.listType === "ranking" ||
+    raw.listType === "franchise" || raw.listType === "discover";
+  if (linkDriven && !parsed) return null;
+  if (raw.listType === "franchise" && parsed && parsed.kind !== "collection") return null;
+  if (raw.listType === "ranking" && parsed && parsed.kind !== "ranking") return null;
+  if (raw.listType === "discover" && parsed && parsed.kind !== "discover") return null;
+  if (raw.listType === "collection" && parsed && parsed.kind !== "collection") return null;
+
+  const f = raw.filters && typeof raw.filters === "object" ? raw.filters : {};
+  let filters;
+  if (raw.listType === "explore") {
+    const rail = String(f.rail || "").trim().slice(0, 120);
+    if (!rail) return null; // an explore row with no rail can never fetch
+    filters = { rail };
+  } else if (raw.listType === "schedule") {
+    filters = {
+      scope: ["today", "released", "both"].includes(f.scope) ? f.scope : "released",
+      films: ["theatre", "ott", "both"].includes(f.films) ? f.films : "both",
+      shows: ["new_show", "new_season", "both"].includes(f.shows) ? f.shows : "both",
+    };
+  } else {
+    filters = {};
+  }
+  const maxItems = raw.maxItems === 0 ? 0
+    : (Number.isFinite(raw.maxItems) ? Math.min(200, Math.max(1, Math.floor(raw.maxItems))) : 100);
+  return {
+    id: typeof raw.id === "string" && SANE_MOCTALE_ID.test(raw.id)
+      ? raw.id : moctaleIdFor(`${raw.listType}:${url}:${type}:${JSON.stringify(filters)}`),
+    name: String(raw.name || "").trim().slice(0, 200) || "Untitled",
+    listType: raw.listType,
+    url,
+    filters,
+    type,
+    maxItems,
+    enabled: raw.enabled !== false,
+  };
+}
+
+export function migrateMoctale(raw) {
+  const rawLists = Array.isArray(raw?.moctale?.lists) ? raw.moctale.lists : [];
+  return rawLists.map(normalizeMoctaleList).filter(Boolean).slice(0, MAX_MOCTALE_LISTS);
+}
+
+// Fields that affect the scraped data: everything except id/name, so a
+// rename never re-scrapes. Same contract as rtContentHash.
+export function moctaleContentHash(list) {
+  return createHash("sha256")
+    .update([list.listType, list.url, JSON.stringify(list.filters || {}), list.type, list.maxItems, list.enabled ? 1 : 0].join(" "))
+    .digest("hex")
+    .slice(0, 16);
+}
+
 // Seed defaults for fresh installs. The slug set is OPEN - operators add
 // more via the /configure picker (sourced live from MDBList's
 // /lists/official catalog) and delete freely. These three stay as the
@@ -476,7 +600,7 @@ export function migrateConfig(raw) {
     maxPages: Number.isFinite(l.maxPages) ? Math.min(50, Math.max(1, Math.floor(l.maxPages))) : 3,
     enabled: l.enabled !== false,
   }));
-  return { tvstats: { lists: migrateTvstats(raw) }, rt: { lists: migrateRt(raw) }, scraper: { lists: migrated }, official: { lists: migrateOfficial(raw) }, simkl: { lists: migrateSimkl(raw), timezone: normalizeTz(raw?.simkl?.timezone) }, tmdb: { lists: migrateTmdb(raw) }, schedules: normalizeSchedules(raw && raw.schedules) };
+  return { tvstats: { lists: migrateTvstats(raw) }, rt: { lists: migrateRt(raw) }, moctale: { lists: migrateMoctale(raw) }, scraper: { lists: migrated }, official: { lists: migrateOfficial(raw) }, simkl: { lists: migrateSimkl(raw), timezone: normalizeTz(raw?.simkl?.timezone) }, tmdb: { lists: migrateTmdb(raw) }, schedules: normalizeSchedules(raw && raw.schedules) };
 }
 
 // TMDB Discover list entry. Ids are pinned at creation (client + server
