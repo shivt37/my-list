@@ -11,7 +11,7 @@ import { handleClockWatchdog } from "./cron.js";
 // CLOCK binding (wrangler.toml). Re-export keeps the class in clock.js,
 // which has zero worker-only imports so it loads under plain node tests.
 export { Clock } from "./clock.js";
-import { buildManifest, handleCatalog, handleStatus, handleSaveConfig, handleExportConfig, handleTriggerRefresh, handleRunsPost, handleClockNext, handleTsFetch, handleTmdbSearch, handleTmdbPreviewDiscover, handleTmdbNetworkSearch, handleTmdbNetworkDetail, handleTmdbDetail, handleMdblistOfficialCatalog, configureResponse, CATALOG_RE } from "./routes.js";
+import { buildManifest, handleCatalog, handleStatus, handleSaveConfig, handleExportConfig, handleTriggerRefresh, handleRunsPost, handleClockNext, handleTsFetch, handleTmdbSearch, handleTmdbPreviewDiscover, handleTmdbNetworkSearch, handleTmdbNetworkDetail, handleTmdbDetail, handleMdblistOfficialCatalog, configureResponse, CATALOG_RE, handleMoctaleLogin, handleMoctaleFetch } from "./routes.js";
 import { statusPageResponse } from "./status.js";
 import { checkSession, isPublic, isAdminPath, isAuthEnabled, handleLogin, handleLogout, loginPageHtml } from "./auth.js";
 
@@ -124,6 +124,18 @@ export default {
     // Television Stats fetch proxy (host-allowlisted in the handler).
     if (pathname === "/ts-fetch") {
       return handleTsFetch(env, request);
+    }
+
+    // Moctale: keyed fetch proxy (machine endpoint) + PIN-gated token vault.
+    if (pathname === "/moctale-fetch") {
+      return handleMoctaleFetch(env, request);
+    }
+    if (pathname === "/moctale-login" && request.method === "POST") {
+      if (isAuthEnabled(env) && !isPublic(pathname)) {
+        const session = await checkSession(env, request);
+        if (!session.ok) return json({ error: "PIN required." }, 401);
+      }
+      return handleMoctaleLogin(env, request);
     }
 
     // TMDB live helpers (Discover form search boxes + preview).

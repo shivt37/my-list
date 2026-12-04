@@ -728,6 +728,109 @@ export async function handleTsFetch(env, request) {
   }
 }
 
+// ── Moctale module ──
+// The moctale session cookie lives ONLY in KV (`moctale:token`) and is
+// refreshed by the scheduled CI login workflow. Two endpoints touch it:
+//   POST /moctale-login  - PIN-gated; body {token} -> KV.
+//   GET  /moctale-fetch  - machine endpoint (like /ts-fetch). Requires the
+//     X-Proxy-Key secret (env.MOCTALE_PROXY_KEY) so a public worker URL
+//     cannot be used to burn/abuse this session; forwards ONLY to
+//     whitelisted moctale API paths, injecting the cookie server-side.
+export const MOCTALE_TOKEN_KEY = "moctale:token";
+
+export function parseMoctaleLoginBody(text) {
+  let b;
+  try { b = JSON.parse(text); } catch { throw new Error("invalid json"); }
+  if (!b || typeof b.token !== "string" || !b.token.trim()) throw new Error("token required");
+  const token = b.token.trim();
+  // moctale's auth_token is a 40-char hex string; anything else is a
+  // mistake (or a different secret) and must not be stored.
+  if (!/^[a-f0-9]{40}$/i.test(token)) throw new Error("bad token shape");
+  return { token };
+}
+
+// Only moctale's API surface is forwarded - the endpoints the module reads.
+const MOCTALE_PATH_RES = [
+  /^\/api\/explore$/,
+  /^\/api\/explore\/franchise$/,
+  /^\/api\/explore\/watchlist\/[A-Za-z0-9]{8}$/,
+  /^\/api\/explore\/watchlist\/[A-Za-z0-9]{8}\/content$/,
+  /^\/api\/library\/content-discover$/,
+  /^\/api\/library\/content-filters$/,
+  /^\/api\/library\/production-house\/[a-z0-9-]+\/content$/,
+  /^\/api\/activity\/top-hundred$/,
+  /^\/api\/activity\/monthly-ranking$/,
+  /^\/api\/schedule$/,
+  /^\/api\/identity\/check\/session$/,
+  /^\/api\/library\/content\/[a-z0-9-]+$/,
+];
+// Params the proxy lets through; anything else is dropped.
+const MOCTALE_ALLOWED_PARAMS = new Set([
+  "page", "timeFilter", "releaseType", "order_by", "content_type", "month", "type", "sort_by",
+  "is_editor_choice", "is_award_winner", "is_family_friendly", "show_anime", "genre", "language",
+  "country", "ott", "category", "age_rating", "min_reviews", "q",
+]);
+
+export function moctaleUrlAllowed(rawUrl) {
+  let u;
+  try { u = new URL(String(rawUrl || "")); } catch { return null; }
+  if (u.protocol !== "https:") return null;
+  if (u.hostname !== "moctale.in" && u.hostname !== "www.moctale.in") return null;
+  if (!MOCTALE_PATH_RES.some((re) => re.test(u.pathname))) return null;
+  // Rebuild the URL from scratch: fixed origin + whitelisted path/params.
+  const out = new URL("https://www.moctale.in" + u.pathname);
+  for (const [k, v] of u.searchParams) if (MOCTALE_ALLOWED_PARAMS.has(k)) out.searchParams.set(k, v);
+  return out;
+}
+
+function moctaleKeyOk(env, request) {
+  const expected = String(env.MOCTALE_PROXY_KEY || "");
+  if (!expected) return false; // unset secret => endpoint refuses (fail closed)
+  const got = String((request && request.headers.get("x-proxy-key")) || "");
+  if (got.length !== expected.length) return false;
+  let diff = 0;
+  for (let i = 0; i < expected.length; i++) diff |= got.charCodeAt(i) ^ expected.charCodeAt(i);
+  return diff === 0;
+}
+
+export async function handleMoctaleLogin(env, request) {
+  let parsed;
+  try { parsed = parseMoctaleLoginBody(await request.text()); }
+  catch (e) { return json({ error: String((e && e.message) || e) }, 400); }
+  await env.STORE.put(MOCTALE_TOKEN_KEY, JSON.stringify({ token: parsed.token, setAt: Date.now() }));
+  return json({ ok: true });
+}
+
+export async function handleMoctaleFetch(env, request) {
+  if (!moctaleKeyOk(env, request)) return json({ error: "Forbidden." }, 403);
+  const raw = new URL(request.url).searchParams.get("url");
+  const target = moctaleUrlAllowed(raw);
+  if (!target) return json({ error: "URL not allowed." }, 400);
+  // A malformed KV value must read as "no session", never a 500.
+  let stored = null;
+  try { stored = await env.STORE.get(MOCTALE_TOKEN_KEY, "json"); } catch { stored = null; }
+  if (!stored || !stored.token) return json({ error: "No moctale session (login job has not run)." }, 409);
+  const headers = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    Accept: "application/json",
+    "Accept-Language": "en-US,en;q=0.9",
+    Referer: "https://www.moctale.in/",
+    Origin: "https://www.moctale.in",
+    Cookie: `auth_token=${stored.token}`,
+  };
+  try {
+    const res = await fetch(target.toString(), { headers, signal: AbortSignal.timeout(60000) });
+    // Pass the upstream status through - the workflow retry logic keys on
+    // it, and a 401 names the real cause (needs re-login) not a 502.
+    return new Response(await res.text(), {
+      status: res.status,
+      headers: { "content-type": res.headers.get("content-type") || "application/json" },
+    });
+  } catch (e) {
+    return json({ error: "Upstream fetch failed: " + String((e && e.message) || e).slice(0, 200) }, 502);
+  }
+}
+
 // GET /clock-next[?module=] - next scheduled fire per module (or one
 // module), computed from the live KV timetable with the same code the
 // Clock uses. Powers the schedule editor's "next fire" line - must come

@@ -157,6 +157,12 @@ export function isPublic(pathname) {
   // HTML through it with no session. Host-allowlisted server-side, so
   // openness here cannot turn it into a general proxy.
   if (pathname === "/ts-fetch") return true;
+  // /moctale-fetch is the same class of machine endpoint: the moctale
+  // workflow reads through it with no browser session. It is protected by
+  // the X-Proxy-Key secret + a path/param allowlist in the handler, so
+  // listing it public does not make it an open proxy. /moctale-login is
+  // NOT public (it stays behind the PIN gate).
+  if (pathname === "/moctale-fetch") return true;
   return false;
 }
 // F17: isAuthRoute deleted - never imported (index.js matches the
