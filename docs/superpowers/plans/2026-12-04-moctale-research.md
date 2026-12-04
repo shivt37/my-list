@@ -299,6 +299,30 @@ tokens are **sitekey-bound, not IP-bound**, that token validates from the CI run
 **Rate-limit note:** solver is self-hosted on the runner (no shared quota). Token TTL 300 s, single use —
 mint and submit in the same job. Login job budget ~2 min.
 
+## 7c. v2 list types (verified 2026-12-04, fresh login)
+
+The operator wants six config sections driven by **links** (mdblist-scraper style), not fixed dropdowns.
+All endpoints re-verified with a live cookie:
+
+| Section | Endpoint | Params that matter | Verified |
+|---|---|---|---|
+| explore | `/api/explore` | rail row by `name` | 9 rails |
+| schedule | `/api/schedule` | `timeFilter=today\|released`, `page`, `releaseType` | released 3,492 / today 46 |
+| schedule types | same | `NEW_MOVIE_THEATRE` 1,477 · `NEW_MOVIE_OTT` 733 · `NEW_SHOW` 967 · `NEW_SEASON` 306 | ✓ (unknown types return 0, never error) |
+| collection | `/api/explore/watchlist/{code}` + `/content` | `type`, `sort_by`, `is_editor_choice`, `language`, `genre`, `country`, `ott` | params change result order |
+| franchise | same as collection | code from `/api/explore/franchise` (101) | SHVD3OGK=James Gunn's DCU 20 |
+| ranking | `/api/activity/top-hundred` | `order_by=PERFECT\|POSITIVE\|NEUTRAL\|NEGATIVE` **required**, `content_type=MOVIE\|SHOW\|ANIME` **required** | 12/12 combos ×100 |
+| ranking (monthly) | `/api/activity/monthly-ranking` | `month=MM-YYYY` + `order_by` both **required**; ignores content_type | 10 items |
+| discover | `/api/library/content-discover` | `type` required; `sort_by` IS honored (MOST_POPULAR≠NEWEST) | 23,996 total |
+
+Corrections to earlier assumptions: (a) the site's `?month=11&year=2026` link must be translated to
+API `month=11-2026`; (b) `schedule?contentFilter=` does not exist — the filter is `releaseType`;
+(c) top-100 requires `content_type`; unknown values silently return 0. Stremio protocol requires a
+concrete catalog type per catalog — `type=all` rows emit **two** catalogs (movie + series).
+Merging rules: schedule "both" = two releaseType streams deduped by `content.slug` keeping earliest
+`timestamp`; within a day New Show before New Season (movies: Theatre before OTT). Freshness:
+daily refresh default 06:00 IST, editable in Clock like other modules.
+
 ## 8. Decisions (operator-approved 2026-12-04)
 
 1. Config UI = **9 editorial rails + rebuilt lists** (Select, Award, Family, Anime, Genre, Country,

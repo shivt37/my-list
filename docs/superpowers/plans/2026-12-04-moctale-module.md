@@ -28,9 +28,13 @@
 - Modify: `src/config.js` (add after the RT section, near line 323)
 - Test: `src/config.test.mjs` (new; run with `node --test`)
 
-**Interfaces:**
-- Produces: `moctaleIdFor(key) -> "moctale_xxxxxxxx"`, `moctaleDefaults() -> list[]`, `MAX_MOCTALE_LISTS`, `normalizeMoctaleList(raw) -> list|null`, `migrateMoctale(raw) -> list[]`, `moctaleContentHash(list) -> string`. `emptyConfig()` and `migrateConfig()` include `moctale:{lists:[]}`.
-- Consumes: existing `RANDOM_ID_CHARS`, `createHash` import.
+**Interfaces (v2):**
+- Produces: `moctaleIdFor(key) -> "moctale_xxxxxxxx"`, `moctaleDefaults() -> list[]`, `MAX_MOCTALE_LISTS`,
+  `normalizeMoctaleList(raw) -> list|null` (v2 row shape), `migrateMoctale(raw)`, `moctaleContentHash(list)`,
+  `parseMoctaleListLink(rawUrl) -> {kind, code?, params}`. `emptyConfig()`/`migrateConfig()` include `moctale`.
+- Consumes: `RANDOM_ID_CHARS`, `createHash`.
+- v2 row: `{id, name, listType: "explore"|"schedule"|"collection"|"ranking"|"franchise"|"discover",
+  url?, filters?: {scope, films, shows, rail}, type: "movie"|"series"|"all", maxItems (0=all), enabled}`.
 
 - [ ] **Step 1: Write the failing test**
 
@@ -38,7 +42,8 @@
 // src/config.test.mjs
 import test from "node:test";
 import assert from "node:assert";
-import { moctaleIdFor, normalizeMoctaleList, migrateMoctale, moctaleContentHash, MAX_MOCTALE_LISTS, emptyConfig } from "./config.js";
+import { moctaleIdFor, normalizeMoctaleList, migrateMoctale, moctaleContentHash,
+         parseMoctaleListLink, MAX_MOCTALE_LISTS, emptyConfig } from "./config.js";
 
 test("moctaleIdFor is stable and correctly shaped", () => {
   const id = moctaleIdFor("rails:editor-pick");
@@ -46,21 +51,42 @@ test("moctaleIdFor is stable and correctly shaped", () => {
   assert.equal(id, moctaleIdFor("rails:editor-pick"));
 });
 
-test("normalizeMoctaleList clamps and rejects bad shapes", () => {
-  const l = normalizeMoctaleList({ id: "moctale_abc12345", name: "Select", kind: "discover", source: "is_editor_choice", type: "movie", maxItems: 9999 });
+test("normalizeMoctaleList accepts v2 rows, clamps, rejects bad", () => {
+  const l = normalizeMoctaleList({ id: "moctale_abc12345", name: "Select", listType: "discover",
+    url: "https://www.moctale.in/discover?is_editor_choice=true", type: "all", maxItems: 99999 });
   assert.equal(l.maxItems, 200);
-  assert.equal(l.enabled, true);
-  assert.equal(normalizeMoctaleList({ kind: "nope" }), null);
+  assert.equal(l.type, "all");
+  assert.equal(normalizeMoctaleList({ listType: "nope" }), null);
+  assert.equal(normalizeMoctaleList({ listType: "schedule", filters: { scope: "today" }, type: "movie" }).filters.scope, "today");
 });
 
-test("migrateMoctale caps list count and emptyConfig has moctale", () => {
-  const many = Array.from({ length: 40 }, (_, i) => ({ id: `moctale_${"aaaaaaaa".slice(0, 7)}${i % 10}`, name: "x" + i, kind: "top100", type: "movie" }));
+test("link parser: collection/dc, ranking, discover, schedule, reject foreign host", () => {
+  const c = parseMoctaleListLink("https://www.moctale.in/explore/collection/Q6VCHL0I?returnTo=%2Fcollections&type=MOVIE&sort_by=MOST_POPULAR");
+  assert.equal(c.kind, "collection");
+  assert.equal(c.code, "Q6VCHL0I");
+  assert.equal(c.params.type, "MOVIE");
+  assert.equal(c.params.sort_by, "MOST_POPULAR");
+  const t = parseMoctaleListLink("https://www.moctale.in/top-100/goforit?content_type=SHOW");
+  assert.equal(t.kind, "ranking");
+  assert.equal(t.params.content_type, "SHOW");
+  const m = parseMoctaleListLink("https://www.moctale.in/monthly-ranking/perfection?month=11&year=2026");
+  assert.equal(m.kind, "ranking");
+  assert.equal(m.params.month, "11");
+  const d = parseMoctaleListLink("https://www.moctale.in/discover?show_anime=ONLY&is_award_winner=true&sort_by=NEWEST");
+  assert.equal(d.kind, "discover");
+  assert.equal(d.params.show_anime, "ONLY");
+  assert.equal(parseMoctaleListLink("https://evil.com/explore/collection/X"), null);
+  assert.equal(parseMoctaleListLink("https://www.moctale.in/schedule?timeFilter=released").kind, "schedule");
+});
+
+test("migrateMoctale caps + emptyConfig has moctale", () => {
+  const many = Array.from({ length: 40 }, (_, i) => ({ listType: "rankings".slice(0, -1), type: "movie", url: "u" + i }));
   assert.equal(migrateMoctale({ moctale: { lists: many } }).length, MAX_MOCTALE_LISTS);
   assert.deepEqual(emptyConfig().moctale, { lists: [] });
 });
 
 test("content hash ignores name", () => {
-  const a = { kind: "top100", type: "movie", source: "", maxItems: 100, enabled: true, name: "A" };
+  const a = { listType: "discover", url: "x", type: "all", maxItems: 100, enabled: true, name: "A", filters: {} };
   const b = { ...a, name: "B" };
   assert.equal(moctaleContentHash(a), moctaleContentHash(b));
 });
@@ -73,12 +99,12 @@ Expected: FAIL — `moctaleIdFor is not a function` (or import error).
 
 - [ ] **Step 3: Implement**
 
-Add to `src/config.js` (mirror the RT block):
+Add to `src/config.js` (mirror the RT block; v2 row shape):
 
 ```js
-// Moctale lists. Kinds: rails | top100 | monthly | franchise | discover.
-// `source` is the moctale-side selector (rail name, franchise code, or the
-// discover filter string like "is_editor_choice=true"). `type` is movie|series.
+// Moctale lists (v2). listType: explore|schedule|collection|ranking|franchise|discover.
+// `url` is the pasted moctale link; `filters` holds structured UI choices for
+// explore/schedule. `type` movie|series|all (all => two catalogs, see §3 spec).
 export function moctaleIdFor(key) {
   const seed = key || Math.random().toString(36).slice(2);
   const hex = createHash("sha256").update(seed).digest("hex").slice(0, 8);
@@ -87,23 +113,50 @@ export function moctaleIdFor(key) {
   return "moctale_" + out;
 }
 export const MAX_MOCTALE_LISTS = 30;
-const MOCTALE_KINDS = new Set(["rails", "top100", "monthly", "franchise", "discover"]);
+const MOCTALE_LIST_TYPES = new Set(["explore", "schedule", "collection", "ranking", "franchise", "discover"]);
 const SANE_MOCTALE_ID = /^moctale_[a-z0-9]{8}$/;
+const MOCTALE_LINK_PARAMS = new Set(["type", "content_type", "sort_by", "is_editor_choice", "is_award_winner",
+  "is_family_friendly", "show_anime", "genre", "language", "country", "ott", "category", "age_rating",
+  "min_reviews", "month", "year", "timeFilter"]);
+
+// Strict allowlist parser. Returns {kind, code?, params} or null (foreign host / unparseable).
+export function parseMoctaleListLink(rawUrl) {
+  let u; try { u = new URL(String(rawUrl || "")); } catch { return null; }
+  if (u.protocol !== "https:" || !(u.hostname === "moctale.in" || u.hostname === "www.moctale.in")) return null;
+  const p = u.pathname.replace(/\/+$/, "");
+  const params = {};
+  for (const [k, v] of u.searchParams) if (MOCTALE_LINK_PARAMS.has(k)) params[k] = v;
+  let m;
+  if ((m = p.match(/^\/explore\/collection\/([A-Z0-9]{8})$/))) return { kind: "collection", code: m[1], params };
+  if (/^\/top-100\/[a-z]+$/.test(p) || /^\/monthly-ranking\/[a-z]+$/.test(p)) return { kind: "ranking", params: { ...params, path: p } };
+  if (p === "/discover") return { kind: "discover", params };
+  if (p === "/schedule") return { kind: "schedule", params };
+  return null;
+}
 
 export function normalizeMoctaleList(raw) {
   if (!raw || typeof raw !== "object") return null;
-  const kind = MOCTALE_KINDS.has(raw.kind) ? raw.kind : null;
-  if (!kind) return null;
-  const type = raw.type === "series" ? "series" : raw.type === "movie" ? "movie" : null;
-  if (!type) return null;
-  const source = String(raw.source || "").slice(0, 500);
+  const listType = MOCTALE_LIST_TYPES.has(raw.listType) ? raw.listType : null;
+  if (!listType) return null;
+  const type = ["movie", "series", "all"].includes(raw.type) ? raw.type : "all";
+  const url = String(raw.url || "").slice(0, 1000);
+  const parsed = url ? parseMoctaleListLink(url) : null;
+  // link-driven types require a parseable link; explore/schedule use filters instead
+  if ((listType === "collection" || listType === "ranking" || listType === "franchise" || listType === "discover") && !parsed) return null;
+  const f = raw.filters && typeof raw.filters === "object" ? raw.filters : {};
+  const filters = listType === "schedule"
+    ? { scope: ["today", "released", "both"].includes(f.scope) ? f.scope : "released",
+        films: ["theatre", "ott", "both"].includes(f.films) ? f.films : "both",
+        shows: ["new_show", "new_season", "both"].includes(f.shows) ? f.shows : "both" }
+    : listType === "explore"
+      ? { rail: String(f.rail || "").slice(0, 120) }
+      : {};
   return {
-    id: typeof raw.id === "string" && SANE_MOCTALE_ID.test(raw.id) ? raw.id : moctaleIdFor(`${kind}:${source}:${type}`),
+    id: typeof raw.id === "string" && SANE_MOCTALE_ID.test(raw.id) ? raw.id : moctaleIdFor(`${listType}:${url}:${type}:${JSON.stringify(filters)}`),
     name: String(raw.name || "").trim().slice(0, 200) || "Untitled",
-    kind,
-    source,
-    type,
-    maxItems: Number.isFinite(raw.maxItems) ? Math.min(200, Math.max(1, Math.floor(raw.maxItems))) : 100,
+    listType, url, filters, type,
+    // 0 = all (allowed everywhere); otherwise 1..200
+    maxItems: raw.maxItems === 0 ? 0 : (Number.isFinite(raw.maxItems) ? Math.min(200, Math.max(1, Math.floor(raw.maxItems))) : 100),
     enabled: raw.enabled !== false,
   };
 }
@@ -113,7 +166,7 @@ export function migrateMoctale(raw) {
 }
 export function moctaleContentHash(list) {
   return createHash("sha256")
-    .update([list.kind, list.source, list.type, list.maxItems, list.enabled ? 1 : 0].join(" "))
+    .update([list.listType, list.url, JSON.stringify(list.filters), list.type, list.maxItems, list.enabled ? 1 : 0].join(" "))
     .digest("hex").slice(0, 16);
 }
 export function moctaleDefaults() { return []; }
@@ -251,11 +304,14 @@ git commit -m "feat(moctale): KV token vault + host-allowlisted fetch proxy"
 
 - [ ] **Step 1: Add manifest + serving**
 
-In `buildManifest`, after `rtCatalogs`:
+In `buildManifest`, after `rtCatalogs` (v2 — a `type=all` row yields TWO catalogs):
 ```js
 const moctaleCatalogs = cfg.moctale.lists
   .filter((l) => l.enabled)
-  .map((l) => ({ name: l.name, id: l.id, type: l.type, extra: [{ name: "skip", isRequired: false }] }));
+  .flatMap((l) => l.type === "all"
+    ? [{ name: `${l.name} — Movies`, id: `${l.id}_m`, type: "movie", extra: [{ name: "skip", isRequired: false }] },
+       { name: `${l.name} — Shows`,  id: `${l.id}_s`, type: "series", extra: [{ name: "skip", isRequired: false }] }]
+    : [{ name: l.name, id: l.id, type: l.type, extra: [{ name: "skip", isRequired: false }] }]);
 ```
 Add `...moctaleCatalogs` to the `catalogs` array.
 
@@ -265,9 +321,26 @@ In `handleCatalog`, mirror the rt branch: find `cfg.moctale.lists.find((l) => l.
 
 Add `export const MOCTALE_WORKFLOW = "moctale.yml";` to `routes.js`. In `/save-config`, after the tvstats branch, compute `moctaleAddedOrChanged` / `moctaleRemoved` using `moctaleContentHash`, dispatch generate/delete to `MOCTALE_WORKFLOW`. In `/trigger-refresh` accept `page === "moctale"`. Add `"moctale"` to `SCHEDULE_MODULES` in `schedule.js`. Add `runsKeyFor` mapping `moctale_` → `"runs:moctale"` (config.js) and a status-page tab.
 
-- [ ] **Step 3: Configure UI tab**
+- [ ] **Step 3: Configure UI tab — add-list dialog with 6 sections (v2)**
 
-In `src/configure.js` add a Moctale tab mirroring the RT tab: rows of `{name, kind, source, type, maxItems, enabled}` with an add-picker offering: 9 rails, Top 100 (movie/series), Monthly Ranking, and a franchise code input, and a discover-filter builder (`is_editor_choice` / `show_anime=ONLY` / `is_award_winner` / `is_family_friendly` / `genre=` / `language=` / `country=`). Remember: it is a template literal — no backticks/`${` inside, use `[0-9]` not `\d`.
+In `src/configure.js` add a Moctale tab mirroring the official-list dialog pattern. The "Add list"
+dialog has six sections, each with a one-line description and the fields below; every section shares
+`name` (auto-suggested), `type` (all default / movie / series) and `maxItems` (0 = all for
+collection/franchise, plus 0 = all everywhere per spec §1.3; default 100).
+
+| Section | Description shown | Fields |
+|---|---|---|
+| Explore | The 9 editorial rails from moctale's home page | rail **dropdown** (the 9 rail names) |
+| Schedule | Released & Today releases — pick What/When | `scope` (today/released/both), `films` (theatre/ott/both), `shows` (new_show/new_season/both) |
+| Collection | Any user collection by link | link input (collection URL), optional filters echoed from link |
+| Ranking | Top-100 verdict charts + monthly | link input |
+| Franchise | Franchise collection by link | link input |
+| Discover | Every moctale filter, by link | link input |
+
+Validation in the dialog: link-driven sections call `parseMoctaleListLink` (shared with the worker via a
+plain-JS copy in configure; keep the allowlist identical). Bad link → inline error, no save. Schedule
+rows need no link. Remember: the page is a template literal — no backticks/`${` inside, `[0-9]` not `\d`.
+Rows list shows the two-catalog hint for `type=all` ("→ Movies + Shows").
 
 - [ ] **Step 4: Smoke test**
 
@@ -363,56 +436,169 @@ git commit -m "feat(moctale): RT-style id resolver with exact-variant matching"
 - Create: `scripts/moctale.md` (doc, mirror rt.md structure)
 - Test: covered by dry-run against live proxy + a `--selftest` offline parse of fixture JSON in `scratch/moctale/raw/`.
 
-**Interfaces:**
-- Consumes: `WORKER_ORIGIN` (proxy + config + runs), `TMDB_READ_ACCESS_TOKEN`, `ctx` for the ladder.
-- Produces: `fetchList(list, ctx) -> rows[]` for each kind:
-  - `rails`: `GET /api/explore` → flatten `content_list`, filter by `type`, slice maxItems.
-  - `top100`: `GET /api/activity/top-hundred?order_by=PERFECT&content_type=MOVIE|SHOW`.
-  - `monthly`: `GET /api/activity/monthly-ranking?month=MM-YYYY&order_by=PERFECT`.
-  - `franchise`: `GET /api/explore/watchlist/<code>/content?page=N`.
-  - `discover`: `GET /api/library/content-discover?page=N&<source>&type=MOVIE|SHOW`.
-  All via `${WORKER_ORIGIN}/moctale-fetch?url=<encoded>`.
-  Cache: `data/moctale_cache.json` maps slug → `{imdb,tmdb,kind,title,year,v:1}`; every hit re-validated on title+year; misses remembered 7 days.
+**Interfaces (v2):**
+- Consumes: `WORKER_ORIGIN` (proxy + config + runs), `TMDB_READ_ACCESS_TOKEN`, `parseMoctaleListLink`.
+- Produces:
+  - `fetchRows(list, origin) -> row[]` — one row per item, each `{name, year, is_show, slug, poster, releaseInfo}`.
+  - `scheduleMerge(streams) -> row[]` — today block → day DESC → NEW_SHOW|THEATRE before NEW_SEASON|OTT; dedupe by `content.slug` keeping the earliest `timestamp`.
+  - `buildCatalogFile(list, rows, ctx) -> {catalog_id, name, type, scraped_at, items}` — resolves ids, 10% abort.
+  - `catalogIdsFor(list) -> [{id, type}]` — one entry normally; two when `list.type === "all"` (`<id>m` / `<id>s`).
+  All reads via `${WORKER_ORIGIN}/moctale-fetch?url=<encoded>`.
 
-- [ ] **Step 1: Write the fetch + cache skeleton with `--selftest`**
+- [ ] **Step 1: Write failing test for schedule merge (pure logic)**
 
 ```js
-// scripts/moctale.mjs (skeleton; full port of rt.mjs wiring)
+// scripts/moctale-schedule.test.mjs
+import test from "node:test";
+import assert from "node:assert";
+import { scheduleMerge } from "./moctale.mjs";
+
+const row = (slug, ts, type, day) => ({ code: slug, timestamp: ts, release_type_raw: type,
+  day_of_week: day, content: { slug, name: slug, is_show: type.startsWith("NEW_S"), year: 2026 } });
+
+test("today first, then day DESC, NEW_SHOW before NEW_SEASON, dedupe by slug", () => {
+  const todayShows = [row("a-show", 100, "NEW_SHOW", "Fri")];          // today newer
+  const todaySeasons = [row("b-season", 50, "NEW_SEASON", "Fri")];     // today older
+  const past = [
+    row("c-season", 900, "NEW_SEASON", "Thu"),
+    row("d-show", 900, "NEW_SHOW", "Thu"),
+    row("d-show", 800, "NEW_SEASON", "Thu"), // duplicate, earlier kept
+  ];
+  const out = scheduleMerge({ today: [...todayShows, ...todaySeasons], released: past });
+  assert.deepEqual(out.map((r) => r.slug), ["a-show", "b-season", "d-show", "c-season"]);
+});
+```
+
+- [ ] **Step 2: Run it — expect FAIL (module not found).**
+
+- [ ] **Step 3: Implement fetchers + merger**
+
+```js
 export async function proxyJson(pathAndQuery, origin) {
-  const url = `${origin}/moctale-fetch?url=${encodeURIComponent("https://www.moctale.in" + pathAndQuery)}`;
-  const res = await fetch(url, { signal: AbortSignal.timeout(60000) });
+  const res = await fetch(`${origin}/moctale-fetch?url=${encodeURIComponent("https://www.moctale.in" + pathAndQuery)}`,
+    { signal: AbortSignal.timeout(120000) });
   if (!res.ok) throw new Error(`proxy ${res.status} for ${pathAndQuery}`);
   return res.json();
 }
+
+const RELEASE_MAP = { theatre: "NEW_MOVIE_THEATRE", ott: "NEW_MOVIE_OTT", new_show: "NEW_SHOW", new_season: "NEW_SEASON" };
+
+async function pages(origin, base, maxItems, pick) {
+  const out = [];
+  for (let p = 1; ; p++) {
+    const j = await proxyJson(`${base}?page=${p}`, origin);
+    const arr = pick(j) || [];
+    out.push(...arr);
+    if (!j.next_page || arr.length === 0 || (maxItems > 0 && out.length >= maxItems)) break;
+  }
+  return maxItems > 0 ? out.slice(0, maxItems) : out;
+}
+
 export async function fetchRows(list, origin) {
-  if (list.kind === "rails") { const rows = await proxyJson("/api/explore", origin); return rows.flatMap((r) => r.content_list || []); }
-  if (list.kind === "top100") { const ct = list.type === "series" ? "SHOW" : "MOVIE"; return proxyJson(`/api/activity/top-hundred?order_by=PERFECT&content_type=${ct}`, origin); }
-  if (list.kind === "monthly") { return proxyJson(`/api/activity/monthly-ranking?month=${list.source}&order_by=PERFECT`, origin); }
-  if (list.kind === "franchise") { const out = []; for (let p = 1; ; p++) { const j = await proxyJson(`/api/explore/watchlist/${list.source}/content?page=${p}`, origin); const arr = Array.isArray(j) ? j : j.data || []; out.push(...arr); if (arr.length < 20) break; } return out; }
-  if (list.kind === "discover") { const out = []; for (let p = 1; p <= (list.maxPages || 5); p++) { const j = await proxyJson(`/api/library/content-discover?page=${p}&${list.source}&type=${list.type === "series" ? "SHOW" : "MOVIE"}`, origin); const arr = j.data || []; out.push(...arr); if (!j.next_page) break; } return out; }
-  return [];
+  const { listType, type, maxItems } = list;
+  if (listType === "explore") {
+    const rows = await proxyJson("/api/explore", origin);
+    const rail = rows.find((r) => r.name === list.filters.rail);
+    if (!rail) throw new Error(`rail not found: ${list.filters.rail}`);
+    let items = rail.content_list || [];
+    if (type !== "all") items = items.filter((i) => (type === "series") === !!i.is_show);
+    return maxItems > 0 ? items.slice(0, maxItems) : items;
+  }
+  if (listType === "schedule") {
+    const wantToday = list.filters.scope !== "released";
+    const wantReleased = list.filters.scope !== "today";
+    const types = type === "series"
+      ? [list.filters.shows === "both" ? "new_show" : list.filters.shows, list.filters.shows === "both" ? "new_season" : null]
+      : type === "movie"
+        ? [list.filters.films === "both" ? "theatre" : list.filters.films, list.filters.films === "both" ? "ott" : null]
+        : ["new_show", "new_season", "theatre", "ott"].filter((t) =>
+            list.filters.films === "both" || list.filters.shows === "both" ? true : [list.filters.films, list.filters.shows].includes(t));
+    const streams = { today: [], released: [] };
+    for (const t of types.filter(Boolean)) {
+      const rt = RELEASE_MAP[t];
+      if (wantToday) streams.today.push(...await pages(origin, `/api/schedule?timeFilter=today&releaseType=${rt}`, 0, (j) => j.data));
+      if (wantReleased) streams.released.push(...await pages(origin, `/api/schedule?timeFilter=released&releaseType=${rt}`, 0, (j) => j.data));
+    }
+    const rows = scheduleMerge(streams);
+    return maxItems > 0 ? rows.slice(0, maxItems) : rows;
+  }
+  if (listType === "collection" || listType === "franchise") {
+    const parsed = parseMoctaleListLink(list.url);
+    const qs = new URLSearchParams({ page: "1", ...parsed.params });
+    const items = await pages(origin, `/api/explore/watchlist/${parsed.code}/content?${new URLSearchParams(parsed.params)}`, maxItems, (j) => (Array.isArray(j) ? j : j.data));
+    return maxItems > 0 ? items.slice(0, maxItems) : items;
+  }
+  if (listType === "ranking") {
+    const parsed = parseMoctaleListLink(list.url);
+    const verdict = (parsed.params.path || "").match(/\/([a-z]+)$/)?.[1] || "perfection";
+    const order = { perfection: "PERFECT", goforit: "POSITIVE", timepass: "NEUTRAL", skip: "NEGATIVE" }[verdict];
+    const isMonthly = parsed.params.path?.startsWith("/monthly-ranking");
+    if (isMonthly) {
+      const month = parsed.params.month && parsed.params.year ? `${parsed.params.month}-${parsed.params.year}` : parsed.params.month;
+      return await proxyJson(`/api/activity/monthly-ranking?month=${month}&order_by=${order}`, origin);
+    }
+    const cts = type === "all" ? ["MOVIE", "SHOW"] : [type === "series" ? "SHOW" : "MOVIE"];
+    if (parsed.params.content_type === "ANIME") cts.splice(0, cts.length, "ANIME");
+    const out = [];
+    for (const ct of cts) out.push(...await proxyJson(`/api/activity/top-hundred?order_by=${order}&content_type=${ct}`, origin));
+    return maxItems > 0 ? out.slice(0, maxItems) : out;
+  }
+  if (listType === "discover") {
+    const parsed = parseMoctaleListLink(list.url);
+    const params = new URLSearchParams(parsed.params);
+    const cts = type === "all" ? ["MOVIE", "SHOW"] : [type === "series" ? "SHOW" : "MOVIE"];
+    const out = [];
+    for (const ct of cts) out.push(...await pages(origin, `/api/library/content-discover?${params.toString()}&type=${ct}`, maxItems > 0 ? Math.ceil(maxItems / cts.length) : 0, (j) => j.data));
+    return maxItems > 0 ? out.slice(0, maxItems) : out;
+  }
+  throw new Error(`unknown listType ${listType}`);
+}
+
+const DAY_ORDER = { NEW_SHOW: 0, NEW_SEASON: 1, NEW_MOVIE_THEATRE: 0, NEW_MOVIE_OTT: 1 };
+export function scheduleMerge({ today, released }) {
+  const seen = new Map();
+  const ingest = (rows, isToday) => {
+    for (const r of rows) {
+      if (!r?.content?.slug) continue;
+      const prev = seen.get(r.content.slug);
+      if (prev && prev.timestamp <= r.timestamp) continue; // keep earliest
+      seen.set(r.content.slug, { ...r, _today: isToday });
+    }
+  };
+  ingest(today || [], true);
+  ingest(released || [], false);
+  return [...seen.values()].sort((a, b) => {
+    if (a._today !== b._today) return a._today ? -1 : 1;
+    if (b.timestamp !== a.timestamp) return b.timestamp - a.timestamp; // day DESC
+    return (DAY_ORDER[a.release_type_raw] ?? 9) - (DAY_ORDER[b.release_type_raw] ?? 9);
+  });
 }
 ```
 
-`--selftest` parses fixture `scratch/moctale/raw/list-*.json` and asserts non-empty rows of the right shape.
+Note: row shapes differ per source (schedule rows carry `content`), so `buildCatalogFile` (Step 4) normalizes:
+`slug = row.content?.slug ?? row.slug`, `name = row.content?.name ?? row.name`, `is_show`, `year`,
+`poster = row.content?.image ?? row.image`, and builds `releaseInfo` (schedule: date + label from
+`release_type`; ranking: `#<index+1>`; collection/franchise/discover: original year).
 
-- [ ] **Step 2: Run selftest (offline)**
+- [ ] **Step 4: Add `buildCatalogFile`, `catalogIdsFor`, `--selftest`, writer + ladder wiring**
 
-Run: `node scripts/moctale.mjs --selftest`
-Expected: prints `selftest ok: rails=.. top100=.. monthly=.. franchise=.. discover=..` and exits 0.
+`catalogIdsFor(list)` returns `[{id: list.id, type: 'movie'|'series'}]`, or for `type==='all'`
+`[{id: list.id + '_m', type: 'movie'}, {id: list.id + '_s', type: 'series'}]`. Writer resolves ids via
+`resolveRow` from Task 4, applies the 10% abort, atomic-writes each file, and POSTs the run record.
+`--selftest` loads `scratch/moctale/raw/schedule-today.json`, `.../list-top100-movie.json`,
+`.../list-discover-base.json` and asserts the normalizers/merger work.
 
-- [ ] **Step 3: Live dry-run against the deployed worker proxy (after Task 2 is deployed)**
+- [ ] **Step 5: Run tests + dry run**
 
-Run: `WORKER_ORIGIN=https://my-list.st87.workers.dev node scripts/moctale.mjs --ids=moctale_xxxxxxxx --dry`
-Expected: prints the row count per list; writes nothing.
+Run: `node --test scripts/moctale-schedule.test.mjs` → PASS.
+Run: `WORKER_ORIGIN=https://my-list.st87.workers.dev node scripts/moctale.mjs --selftest` → PASS.
+Run: `WORKER_ORIGIN=... node scripts/moctale.mjs --dry --ids=moctale_xxxxxxxx` → row counts printed, nothing written.
 
-- [ ] **Step 4: Add the ladder + writer** (port rt.mjs `main`): resolve each row, apply 10%-holdout abort, atomic-write `data/moctale_<id>.json`, POST run record to `/runs`.
-
-- [ ] **Step 5: Commit**
+- [ ] **Step 6: Commit**
 
 ```bash
-git add scripts/moctale.mjs scripts/moctale.md
-git commit -m "feat(moctale): list fetcher, cache, resolver wiring, catalog writer"
+git add scripts/moctale.mjs scripts/moctale-schedule.test.mjs scripts/moctale.md
+git commit -m "feat(moctale): v2 fetchers (schedule/collection/ranking/discover) + schedule merge"
 ```
 
 ---
@@ -506,11 +692,12 @@ git commit -m "feat(moctale): scheduled CI login -> KV + daily scrape workflow"
 - Modify: `data/` (generated), `src/config.js` (seed one default: Editor's Pick rail)
 - Test: manual Stremio install + catalog load.
 
-- [ ] **Step 1: Seed a default list**
+- [ ] **Step 1: Seed default lists (v2)**
 
-In `moctaleDefaults()` return one rail:
+In `moctaleDefaults()` return one explore rail (safest — no login-only data):
 ```js
-[{ kind: "rails", source: "Editor's Pick Of The Week", type: "movie", name: "Moctale Editor's Picks", maxItems: 25, enabled: true }]
+[{ listType: "explore", filters: { rail: "Editor's Pick Of The Week" }, type: "movie",
+   name: "Moctale Editor's Picks", maxItems: 25, enabled: true }]
 ```
 
 - [ ] **Step 2: Trigger a real run**
@@ -532,8 +719,18 @@ git commit -m "feat(moctale): seed default rail + first generated catalog"
 
 ## Self-Review
 
-- **Spec coverage:** login pipeline (Task 6) ✓; KV vault + proxy (Task 2) ✓; all lists — rails/top100/monthly/franchise/discover (Task 5 kinds) ✓; RT-style ids (Task 4) ✓; worker plumbing + UI (Tasks 1,3) ✓; e2e (Task 7) ✓; docs (Task 5). FIFO scheduling re-login 25d (Task 6) ✓.
+- **Spec coverage (v2):** six list sections (Task 3 UI + Task 5 fetchers) ✓; link parser (Task 1) ✓;
+  schedule merge/sort (Task 5 + its test) ✓; ranking content_type/month translation (Task 5) ✓;
+  type=all → two catalogs (Task 3 manifest + Task 5 catalogIdsFor) ✓; maxItems 0 = all (Task 1 + Task 5) ✓;
+  login pipeline (Task 6) ✓; KV vault + proxy (Task 2) ✓; RT-style ids (Task 4) ✓; e2e (Task 7) ✓.
 - **Placeholders:** none — each step has code or an exact command.
-- **Type consistency:** `moctaleIdFor`, `normalizeMoctaleList`, `migrateMoctale`, `moctaleContentHash`, `resolveRow`, `fetchRows`, `proxyJson`, `handleMoctaleLogin`, `handleMoctaleFetch`, `moctaleHostAllowed`, `parseMoctaleLoginBody` used consistently across tasks.
+- **Type consistency:** `parseMoctaleListLink`, `normalizeMoctaleList`, `moctaleIdFor`, `moctaleContentHash`,
+  `fetchRows`, `scheduleMerge`, `pages`, `proxyJson`, `catalogIdsFor`, `buildCatalogFile`, `resolveRow`,
+  `handleMoctaleLogin`, `handleMoctaleFetch`, `moctaleHostAllowed`, `parseMoctaleLoginBody` used
+  consistently across tasks.
+
+**Open risk:** the solver repo/deps can change after an upstream push — pin its commit in the login
+workflow; SeleniumBase CDP is the backup. Rail names can change (fail-list + keep previous file).
+`/api/schedule` refresh daily; rankings/discover weekly.
 
 **Open risk:** the solver repo can change/break after an upstream push — pin its commit (`git clone && git checkout <sha>`) in the login workflow; a SeleniumBase CDP fallback is the backup if it regresses.
