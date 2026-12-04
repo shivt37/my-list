@@ -891,10 +891,16 @@ export async function handleMoctaleFetch(env, request) {
     try {
       const res = await fetch(target.toString(), {
         method: "POST",
+        // The login route is WAF-protected: a bare fetch gets a Cloudflare
+        // "Just a moment" 403. Browser-like fetch metadata clears it (proven:
+        // same IP, only the headers change -> reaches the app).
         headers: {
           "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-          "Content-Type": "application/json", Accept: "application/json",
-          "Accept-Language": "en-US,en;q=0.9", Referer: "https://www.moctale.in/login", Origin: "https://www.moctale.in",
+          "Content-Type": "application/json", Accept: "application/json, text/plain, */*",
+          "Accept-Language": "en-US,en;q=0.9",
+          Referer: "https://www.moctale.in/login", Origin: "https://www.moctale.in",
+          "X-Requested-With": "XMLHttpRequest",
+          "Sec-Fetch-Site": "same-origin", "Sec-Fetch-Mode": "cors", "Sec-Fetch-Dest": "empty",
         },
         body,
         signal: AbortSignal.timeout(60000),
