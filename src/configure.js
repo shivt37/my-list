@@ -250,6 +250,9 @@ export function buildConfigurePage(origin, config, opts = {}) {
   .moct-secdesc { font-size: 11px; color: var(--muted); line-height: 1.5; }
   .moct-link-field { flex-basis: 100%; }
   .moct-src { flex-basis: 100%; font-family: ui-monospace, monospace; font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* .create-form .field has flex:1 1 200px, which in the column layout
+     becomes a 200px HEIGHT per field. Override the basis in the column form. */
+  .moct-create .field { flex: 0 0 auto; }
   .moct-kind { font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); border: 1px solid #252833; border-radius: 4px; padding: 2px 6px; }
   /* TMDB variant: everything one line, media-type select sized like the
      scraper card's type select, Add/Cancel pinned right. */
@@ -1489,7 +1492,7 @@ function renderScraper() {
       '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>' +
       'Add List</button>'
     : '';
-  const createOpen = (moctCreateOpen || !lists.length) ? ' style="display:flex"' : ' style="display:none"';
+  const createOpen = lists.length ? ' style="display:none"' : ' style="display:flex"';
   const createSlot =
     '<div class="create-slot">' + trigger +
       '<div class="create-form" id="createListRow"' + createOpen + '>' +
@@ -1953,7 +1956,7 @@ function renderMoctale() {
       '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>' +
       'Add List</button>'
     : '';
-  const createOpen = lists.length ? ' style="display:none"' : ' style="display:flex"';
+  const createOpen = (moctCreateOpen || !lists.length) ? ' style="display:flex"' : ' style="display:none"';
   const createSlot =
     '<div class="create-slot">' + trigger +
       '<div class="create-form moct-create" id="createMoctRow"' + createOpen + '>' + moctaleCreateForm() + '</div>' +
@@ -2022,8 +2025,10 @@ function showCreateMoct() {
   const n = document.getElementById('createMoctNameInput'); if (n) n.focus();
 }
 function hideCreateMoct() {
+  moctCreateOpen = false;
   const b = document.getElementById('createMoctBtn'), r = document.getElementById('createMoctRow');
-  if (!b || !r) return; moctCreateOpen = false; b.style.display = ''; r.style.display = 'none';
+  if (r) r.style.display = 'none';
+  if (b) b.style.display = '';
 }
 // Client mirror of the server parser (src/config.js). Same allowlist.
 function moctaleParseLink(raw) {
@@ -3813,7 +3818,7 @@ async function confirmRefresh() {
 }
 
 function openStatus() {
-  const p = activeModule === 'official' ? 'official' : activeModule === 'simkl' ? 'simkl' : activeModule === 'tmdb' ? 'tmdb' : activeModule === 'tvstats' ? 'tvstats' : activeModule === 'rt' ? 'rt' : 'scraper';
+  const p = activeModule === 'official' ? 'official' : activeModule === 'simkl' ? 'simkl' : activeModule === 'tmdb' ? 'tmdb' : activeModule === 'tvstats' ? 'tvstats' : activeModule === 'rt' ? 'rt' : activeModule === 'moctale' ? 'moctale' : 'scraper';
   window.open(ORIGIN + '/status?page=' + p, '_blank');
 }
 
