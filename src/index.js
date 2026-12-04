@@ -13,7 +13,7 @@ import { handleClockWatchdog } from "./cron.js";
 export { Clock } from "./clock.js";
 import { buildManifest, handleCatalog, handleStatus, handleSaveConfig, handleExportConfig, handleTriggerRefresh, handleRunsPost, handleClockNext, handleTsFetch, handleTmdbSearch, handleTmdbPreviewDiscover, handleTmdbNetworkSearch, handleTmdbNetworkDetail, handleTmdbDetail, handleMdblistOfficialCatalog, configureResponse, CATALOG_RE, handleMoctaleLogin, handleMoctaleFetch } from "./routes.js";
 import { statusPageResponse } from "./status.js";
-import { checkSession, isPublic, isAdminPath, isAuthEnabled, handleLogin, handleLogout, loginPageHtml } from "./auth.js";
+import { checkSession, isPublic, isAdminPath, isAuthEnabled, handleLogin, handleLogout, loginPageHtml, pinMatches } from "./auth.js";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -131,9 +131,16 @@ export default {
       return handleMoctaleFetch(env, request);
     }
     if (pathname === "/moctale-login" && request.method === "POST") {
+      // Machine callers (the CI login job) send x-admin-pin; the configure
+      // UI may send the session cookie. Fail closed when ADMIN_PIN is unset.
       if (isAuthEnabled(env) && !isPublic(pathname)) {
         const session = await checkSession(env, request);
-        if (!session.ok) return json({ error: "PIN required." }, 401);
+        if (!session.ok) {
+          const pin = String(request.headers.get("x-admin-pin") || "");
+          if (!env.ADMIN_PIN || !(await pinMatches(env, pin))) {
+            return json({ error: "PIN required." }, 401);
+          }
+        }
       }
       return handleMoctaleLogin(env, request);
     }

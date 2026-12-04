@@ -79,7 +79,7 @@ function constantTimeEqual(a, b) {
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;
 }
-async function pinMatches(env, submitted) {
+export async function pinMatches(env, submitted) {
   const expected = String(env.ADMIN_PIN || "");
   // Burn comparable work on length mismatch so length isn't trivially leaked.
   if (submitted.length !== expected.length) {

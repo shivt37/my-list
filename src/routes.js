@@ -874,7 +874,7 @@ export async function handleMoctaleLogin(env, request) {
 }
 
 export async function handleMoctaleFetch(env, request) {
-  if (!moctaleKeyOk(env, request)) return json({ error: "Forbidden.", reason: "key", secretSet: !!(env.MOCTALE_PROXY_KEY), gotLen: String(request.headers.get("x-proxy-key")||"").length }, 403);
+  if (!moctaleKeyOk(env, request)) return json({ error: "Forbidden.", reason: "key" }, 403);
   const raw = new URL(request.url).searchParams.get("url");
   const target = moctaleUrlAllowed(raw);
   if (!target) return json({ error: "URL not allowed." }, 400);

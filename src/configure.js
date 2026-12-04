@@ -1489,7 +1489,7 @@ function renderScraper() {
       '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>' +
       'Add List</button>'
     : '';
-  const createOpen = lists.length ? ' style="display:none"' : ' style="display:flex"';
+  const createOpen = (moctCreateOpen || !lists.length) ? ' style="display:flex"' : ' style="display:none"';
   const createSlot =
     '<div class="create-slot">' + trigger +
       '<div class="create-form" id="createListRow"' + createOpen + '>' +
@@ -1900,6 +1900,7 @@ const MOCTALE_SECTIONS = [
   { id: 'discover', title: 'Discover', desc: 'Every moctale filter by link, e.g. https://www.moctale.in/discover?is_editor_choice=true&sort_by=NEWEST' },
 ];
 let moctaleSection = 'explore';
+let moctCreateOpen = false;
 
 function moctaleTypeOptions(sel) {
   return '<option value="all"' + (sel === 'all' ? ' selected' : '') + '>All (→ Movies + Shows)</option>' +
@@ -2002,15 +2003,27 @@ function moctaleCreateForm() {
     '<span class="body-actions"><button onclick="confirmCreateMoct()">Add</button><button type="button" class="secondary" onclick="hideCreateMoct()">Cancel</button></span>';
 }
 
-function selectMoctSection(id) { moctaleSection = id; renderMoctale(); }
+function selectMoctSection(id) {
+  moctaleSection = id;
+  const keep = {
+    name: (document.getElementById('createMoctNameInput') || {}).value,
+    type: (document.getElementById('createMoctTypeSelect') || {}).value,
+    items: (document.getElementById('createMoctItemsInput') || {}).value,
+  };
+  renderMoctale();
+  const setv = (elId, v) => { const el = document.getElementById(elId); if (el && v != null) el.value = v; };
+  setv('createMoctNameInput', keep.name);
+  setv('createMoctTypeSelect', keep.type);
+  setv('createMoctItemsInput', keep.items);
+}
 function showCreateMoct() {
   const b = document.getElementById('createMoctBtn'), r = document.getElementById('createMoctRow');
-  if (!b || !r) return; b.style.display = 'none'; r.style.display = 'flex';
+  if (!b || !r) return; moctCreateOpen = true; b.style.display = 'none'; r.style.display = 'flex';
   const n = document.getElementById('createMoctNameInput'); if (n) n.focus();
 }
 function hideCreateMoct() {
   const b = document.getElementById('createMoctBtn'), r = document.getElementById('createMoctRow');
-  if (!b || !r) return; b.style.display = ''; r.style.display = 'none';
+  if (!b || !r) return; moctCreateOpen = false; b.style.display = ''; r.style.display = 'none';
 }
 // Client mirror of the server parser (src/config.js). Same allowlist.
 function moctaleParseLink(raw) {
@@ -2052,7 +2065,8 @@ async function confirmCreateMoct() {
     const url = (document.getElementById('moctUrlInput').value || '').trim();
     const parsed = moctaleParseLink(url);
     if (!parsed) { setStatus('Paste a valid moctale.in link for this section.', 'error'); return; }
-    if (parsed.kind !== moctaleSection) { setStatus('That link is a ' + parsed.kind + ' link, not ' + moctaleSection + '.', 'error'); return; }
+    const kindOk = moctaleSection === 'franchise' ? parsed.kind === 'collection' : parsed.kind === moctaleSection;
+    if (!kindOk) { setStatus('That link is a ' + parsed.kind + ' link, not ' + moctaleSection + '.', 'error'); return; }
     if (lists.some((l) => l.url === url)) { setStatus('That link is already added.', 'error'); return; }
     row.url = url;
   }
@@ -2472,7 +2486,7 @@ function addOfficial(idx) {
 // native dialog that names the list and states the timing.
 function askSingleRefresh(i) {
   const m = activeModule;
-  const list = m === 'official' ? state.official.lists[i] : m === 'simkl' ? state.simkl.lists[i] : m === 'tmdb' ? state.tmdb.lists[i] : m === 'tvstats' ? state.tvstats.lists[i] : m === 'rt' ? state.rt.lists[i] : state.scraper.lists[i];
+  const list = m === 'official' ? state.official.lists[i] : m === 'simkl' ? state.simkl.lists[i] : m === 'tmdb' ? state.tmdb.lists[i] : m === 'tvstats' ? state.tvstats.lists[i] : m === 'rt' ? state.rt.lists[i] : m === 'moctale' ? state.moctale.lists[i] : state.scraper.lists[i];
   if (!list) return;
   pendingRefreshIndex = i;
   document.getElementById('refreshOneTitle').textContent = "Refresh '" + list.name + "'?";
@@ -2486,7 +2500,7 @@ async function performSingleRefresh(i) {
   const m = activeModule;
   const list = m === 'official' ? state.official.lists[i] : m === 'simkl' ? state.simkl.lists[i] : m === 'tmdb' ? state.tmdb.lists[i] : m === 'tvstats' ? state.tvstats.lists[i] : m === 'rt' ? state.rt.lists[i] : state.scraper.lists[i];
   if (!list) return;
-  const cardSel = (m === 'official' ? '#ocard-' + i : m === 'simkl' ? '#socard-' + i : m === 'tmdb' ? '#tcard-' + i : m === 'tvstats' ? '#tscard-' + i : m === 'rt' ? '#rtcard-' + i : '#card-' + i) + ' .card-refresh';
+  const cardSel = (m === 'official' ? '#ocard-' + i : m === 'simkl' ? '#socard-' + i : m === 'tmdb' ? '#tcard-' + i : m === 'tvstats' ? '#tscard-' + i : m === 'rt' ? '#rtcard-' + i : m === 'moctale' ? '#moctcard-' + i : '#card-' + i) + ' .card-refresh';
   const btn = document.querySelector(cardSel);
   if (btn) { btn.classList.add('spinning'); btn.disabled = true; }
   try {

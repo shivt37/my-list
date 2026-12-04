@@ -206,7 +206,10 @@ export async function fetchRows(list, origin = WORKER_ORIGIN) {
     const m = String(list.url || "").match(/\/explore\/collection\/([A-Za-z0-9]{8})/);
     if (!m) throw new Error(`no collection code in ${list.url}`);
     const code = m[1];
-    const items = await pages(origin, `/api/explore/watchlist/${code}/content`, maxItems, (j) => (Array.isArray(j) ? j : j.data));
+    // Forward the link's filters (type/sort_by/is_editor_choice/...). The
+    // worker proxy re-whitelists params, so this is safe.
+    const qs = new URL(list.url).search;
+    const items = await pages(origin, `/api/explore/watchlist/${code}/content${qs}`, maxItems, (j) => (Array.isArray(j) ? j : j.data));
     return maxItems > 0 ? items.slice(0, maxItems) : items;
   }
 
@@ -218,7 +221,10 @@ export async function fetchRows(list, origin = WORKER_ORIGIN) {
     const isMonthly = u.pathname.startsWith("/monthly-ranking");
     if (isMonthly) {
       const month = u.searchParams.get("month"), year = u.searchParams.get("year");
-      const mm = month && /^\d{1,2}-\d{4}$/.test(month) ? month : `${String(month).padStart(2, "0")}-${year || new Date().getFullYear()}`;
+      const nowD = new Date();
+      const mm = month && /^\d{1,2}-\d{4}$/.test(month) ? month
+        : month ? `${String(month).padStart(2, "0")}-${year || nowD.getUTCFullYear()}`
+          : `${String(nowD.getUTCMonth() + 1).padStart(2, "0")}-${nowD.getUTCFullYear()}`;
       const rows = await proxyJson(`/api/activity/monthly-ranking?month=${mm}&order_by=${order}`, origin);
       return maxItems > 0 ? rows.slice(0, maxItems) : rows;
     }
@@ -256,17 +262,18 @@ export function slugYear(slug) {
 export function normalizeRow(row) {
   const c = row && row.content ? row.content : row;
   const slug = c.slug || row.slug;
+  const year = Number(c.year) || Number(row.year) || slugYear(slug);
   return {
     slug,
     name: c.name || row.name || c.title,
-    year: Number(c.year) || Number(row.year) || slugYear(slug),
+    year,
     is_show: c.is_show !== undefined ? !!c.is_show : !!row.is_show,
     is_anime: !!c.is_anime,
     poster: c.image || c.poster || row.image || row.poster || null,
     // schedule date label; others fall back to the year
     releaseInfo: row.day && row.month && row.year
       ? `${row.day} ${row.month} ${row.year}`
-      : (c.year ? String(c.year) : undefined),
+      : (year != null ? String(year) : undefined),
     releaseType: row.release_type || null,
   };
 }

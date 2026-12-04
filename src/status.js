@@ -513,7 +513,7 @@ function switchTab(btn) {
   });
   btn.classList.add('active');
   btn.setAttribute('aria-selected', 'true');
-  ['scraper', 'tvstats', 'rt', 'official', 'simkl', 'tmdb'].forEach(function (m) {
+  ['scraper', 'tvstats', 'rt', 'moctale', 'official', 'simkl', 'tmdb'].forEach(function (m) {
     var sec = document.getElementById('mod-' + m);
     if (sec) sec.hidden = m !== btn.dataset.mod;
   });
