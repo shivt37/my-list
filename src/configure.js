@@ -242,6 +242,15 @@ export function buildConfigurePage(origin, config, opts = {}) {
   .create-form .max-pages { width: 56px; text-align: center; font-family: ui-monospace, monospace; font-size: 12px; padding: 7px 9px; }
   .create-form .body-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
   .create-form button { padding: 7px 14px; font-size: 12px; flex-shrink: 0; }
+  /* Moctale: 6-section add dialog + the card source line. */
+  .moct-create { flex-direction: column; align-items: stretch; }
+  .moct-sections { display: flex; flex-wrap: wrap; gap: 6px; }
+  .moct-sec { background: transparent; border: 1px solid #252833; color: var(--muted); border-radius: 6px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
+  .moct-sec.active { border-color: #06b6d4; color: #fff; background: rgba(6, 182, 212, .12); }
+  .moct-secdesc { font-size: 11px; color: var(--muted); line-height: 1.5; }
+  .moct-link-field { flex-basis: 100%; }
+  .moct-src { flex-basis: 100%; font-family: ui-monospace, monospace; font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .moct-kind { font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); border: 1px solid #252833; border-radius: 4px; padding: 2px 6px; }
   /* TMDB variant: everything one line, media-type select sized like the
      scraper card's type select, Add/Cancel pinned right. */
   .create-form.inline { gap: 8px; }
@@ -930,6 +939,10 @@ export function buildConfigurePage(origin, config, opts = {}) {
           <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
           RT Scraper
         </button>
+        <button type="button" class="menu-item" data-module="moctale" onclick="activateModule('moctale')">
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M7 9h4v6H7z"/><path d="M13 9h4"/><path d="M13 12h4"/><path d="M13 15h4"/></svg>
+          Moctale
+        </button>
         <button type="button" class="menu-item" data-module="scraper" onclick="activateModule('scraper')">
           <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
           MDBList Scraper
@@ -1000,6 +1013,7 @@ export function buildConfigurePage(origin, config, opts = {}) {
 <script>
 const ORIGIN = ${JSON.stringify(origin).replace(/</g, "\\u003c")};
 let state = ${initial};
+if (!state.moctale) state.moctale = { lists: [] };
 
 // ─── Scraper module state ───
 let listNameEditIndex = -1;
@@ -1094,8 +1108,8 @@ function toggleAccentPopup() { document.getElementById('accentPopup').classList.
 // state.schedules, so the normal dirty-gated Save persists them; the
 // server re-arms the Clock on save. Storage is UTC HH:MM - every time
 // shown with its IST twin (UTC +5:30).
-  var SCHED_KEY = { scraper: 'scrape', tvstats: 'tvstats', rt: 'rt', official: 'official', simkl: 'simkl', tmdb: 'tmdb' };
-  var SCHED_NAMES = { scraper: 'MDBList Scraper', tvstats: 'Television Stats', rt: 'RT Scraper', official: 'MDBList Official', simkl: 'Simkl', tmdb: 'TMDB Discover' };
+  var SCHED_KEY = { scraper: 'scrape', tvstats: 'tvstats', rt: 'rt', moctale: 'moctale', official: 'official', simkl: 'simkl', tmdb: 'tmdb' };
+  var SCHED_NAMES = { scraper: 'MDBList Scraper', tvstats: 'Television Stats', rt: 'RT Scraper', moctale: 'Moctale', official: 'MDBList Official', simkl: 'Simkl', tmdb: 'TMDB Discover' };
 
 function schedEntry() {
   if (!state.schedules || typeof state.schedules !== 'object') state.schedules = defaultSchedules();
@@ -1397,7 +1411,7 @@ function activateModule(m) {
   // F17: an unknown module (e.g. a tainted localStorage value from an old
   // session) is a silent no-op - silence beats a wrong "coming soon"
   // message for a state that can't occur through the UI.
-  if (m !== 'scraper' && m !== 'tvstats' && m !== 'rt' && m !== 'official' && m !== 'simkl' && m !== 'tmdb') { return; }
+  if (m !== 'scraper' && m !== 'tvstats' && m !== 'rt' && m !== 'moctale' && m !== 'official' && m !== 'simkl' && m !== 'tmdb') { return; }
   // UI-F1: cancel any open rename BEFORE the module flips. saveName() reads
   // the *current* module's lists at save time; committing during a tab
   // switch would land the typed text on the new tab's same-index list
@@ -1413,6 +1427,7 @@ function activateModule(m) {
   document.querySelectorAll('.menu-item').forEach(i => i.classList.toggle('active', i.dataset.module === m));
   if (m === 'scraper') renderScraper();  else if (m === 'tvstats') renderTvstats();
   else if (m === 'rt') renderRt();
+  else if (m === 'moctale') renderMoctale();
   else if (m === 'official') renderOfficial();
   else if (m === 'tmdb') renderTmdb();
   else renderSimkl();
@@ -1542,6 +1557,7 @@ function moduleLists() {
     : activeModule === 'tmdb' ? state.tmdb.lists
     : activeModule === 'tvstats' ? state.tvstats.lists
     : activeModule === 'rt' ? state.rt.lists
+    : activeModule === 'moctale' ? state.moctale.lists
     : state.scraper.lists;
 }
 // A45: a disabled list no longer fades via opacity (that failed contrast).
@@ -1612,7 +1628,7 @@ function saveName(i) {
   rerenderActive();
 }
 function cancelName(i) { listNameEditIndex = -1; rerenderActive(); }
-function rerenderActive() { if (activeModule === 'simkl') renderSimkl(); else if (activeModule === 'official') renderOfficial(); else if (activeModule === 'tmdb') renderTmdb(); else if (activeModule === 'tvstats') renderTvstats(); else if (activeModule === 'rt') renderRt(); else renderScraper(); }
+function rerenderActive() { if (activeModule === 'simkl') renderSimkl(); else if (activeModule === 'official') renderOfficial(); else if (activeModule === 'tmdb') renderTmdb(); else if (activeModule === 'tvstats') renderTvstats(); else if (activeModule === 'rt') renderRt(); else if (activeModule === 'moctale') renderMoctale(); else renderScraper(); }
 
 // Clicking anywhere outside the open rename input commits it. Native blur
 // only fires when focus moves to another focusable element, so a click on
@@ -1865,6 +1881,221 @@ async function confirmCreateRt() {
   setStatus('List added. Press Save to keep it.', 'ok');
 }
 
+// ─── Moctale module (v2: six list sections) ───
+// One row drives one list; type=all produces two Stremio catalogs
+// (— Movies / — Shows), so the card shows that hint. The add dialog is a
+// six-section picker mirroring the official-list dialog pattern.
+const MOCTALE_RAILS = [
+  "Talk Of The Town", "Watch It With District", "Editor's Pick Of The Week",
+  "Don't Miss These on Netflix", "Don't Miss These on JioHotstar",
+  "Worth Watching on Prime", "Worth Watching on Crunchyroll",
+  "Don't Miss These on Sony LIV", "Worth Watching on Apple TV",
+];
+const MOCTALE_SECTIONS = [
+  { id: 'explore', title: 'Explore', desc: "The 9 editorial rails from moctale's home page. Pick a rail, then Movie / Show / Both." },
+  { id: 'schedule', title: 'Schedule', desc: 'Released & Today releases. Choose what (films/shows) and whether to combine today with released, latest-first.' },
+  { id: 'collection', title: 'Collection', desc: "Any user collection by link, e.g. https://www.moctale.in/explore/collection/Q6VCHL0I - filters in the link are honoured." },
+  { id: 'ranking', title: 'Ranking', desc: 'Top-100 verdict charts and monthly rankings by link, e.g. https://www.moctale.in/top-100/perfection?content_type=SHOW' },
+  { id: 'franchise', title: 'Franchise', desc: 'A franchise collection by link, e.g. https://www.moctale.in/explore/collection/SHVD3OGK' },
+  { id: 'discover', title: 'Discover', desc: 'Every moctale filter by link, e.g. https://www.moctale.in/discover?is_editor_choice=true&sort_by=NEWEST' },
+];
+let moctaleSection = 'explore';
+
+function moctaleTypeOptions(sel) {
+  return '<option value="all"' + (sel === 'all' ? ' selected' : '') + '>All (→ Movies + Shows)</option>' +
+    '<option value="movie"' + (sel === 'movie' ? ' selected' : '') + '>Movie</option>' +
+    '<option value="series"' + (sel === 'series' ? ' selected' : '') + '>Show</option>';
+}
+function moctaleTypeLabel(t) { return t === 'all' ? 'Movies + Shows' : t === 'series' ? 'Shows' : 'Movies'; }
+function moctaleKindLabel(l) {
+  const k = l.listType;
+  if (k === 'explore') return 'Rail: ' + (l.filters && l.filters.rail || '—');
+  if (k === 'schedule') {
+    const f = l.filters || {};
+    const scope = f.scope === 'both' ? 'Today + Released' : f.scope === 'today' ? 'Today' : 'Released';
+    return scope + ' · films ' + (f.films || 'both') + ' · shows ' + (f.shows || 'both');
+  }
+  return (l.url || '').replace('https://www.moctale.in', '');
+}
+
+function renderMoctale() {
+  const host = document.getElementById('tabHost');
+  const lists = (state.moctale && state.moctale.lists) || [];
+  const cards = lists.map((l, i) => {
+    return '<div class="list-card' + (l.enabled ? '' : ' disabled') + '" id="moctcard-' + i + '">' +
+      '<div class="card-head">' +
+        '<label class="toggle"><input type="checkbox" ' + (l.enabled ? 'checked' : '') + ' onchange="toggleMoctale(' + i + ')"><span class="toggle-slider"></span></label>' +
+        nameEditBlock(i, l) +
+        '<span class="id-chip">' + escapeAttr(l.id) + '</span>' +
+      '</div>' +
+      '<div class="card-body">' +
+        '<div class="moct-src" title="' + escapeAttr(moctaleKindLabel(l)) + '">' + escapeAttr(moctaleKindLabel(l)) + '</div>' +
+        '<span class="moct-kind">' + escapeAttr(l.listType) + '</span>' +
+        '<span class="moct-kind">' + escapeAttr(moctaleTypeLabel(l.type)) + '</span>' +
+        '<label class="pages-field">Items' +
+          '<input class="max-pages" type="number" min="0" max="200" value="' + l.maxItems + '" onchange="updateMoctale(' + i + ', \\\'maxItems\\\', this.value)" title="0 = all items">' +
+        '</label>' +
+        '<span class="body-actions">' +
+          '<button class="btn-icon card-refresh" onclick="askSingleRefresh(' + i + ')" title="Refresh this list" aria-label="Refresh this list">' +
+            '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>' +
+          '</button>' +
+          '<button class="danger" onclick="askDelete(' + i + ')">Delete</button>' +
+        '</span>' +
+      '</div>' +
+      '<div class="card-error" id="moctcardError-' + i + '"></div>' +
+    '</div>';
+  }).join('');
+
+  const emptyHint = lists.length ? '' : '<div class="empty">No Moctale lists yet - add your first below.</div>';
+  const trigger = lists.length
+    ? '<button class="btn-create-list" id="createMoctBtn" onclick="showCreateMoct()">' +
+      '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>' +
+      'Add List</button>'
+    : '';
+  const createOpen = lists.length ? ' style="display:none"' : ' style="display:flex"';
+  const createSlot =
+    '<div class="create-slot">' + trigger +
+      '<div class="create-form moct-create" id="createMoctRow"' + createOpen + '>' + moctaleCreateForm() + '</div>' +
+    '</div>';
+
+  document.getElementById('headerTitle').textContent = 'Moctale';
+  const toolbar = '<div class="scraper-toolbar"><button class="secondary" onclick="openStatus()">Status</button></div>';
+  host.innerHTML = toolbar + cards + emptyHint + createSlot;
+  applyDisabledState();
+  if (listNameEditIndex >= 0 && listNameEditIndex < lists.length) {
+    const el = document.getElementById('nameInput-' + listNameEditIndex);
+    if (el) { el.focus(); el.select(); }
+  }
+}
+
+// The six-section add form. Switching a section re-renders only the fields.
+function moctaleCreateForm() {
+  const tabs = MOCTALE_SECTIONS.map((s) =>
+    '<button type="button" class="moct-sec' + (s.id === moctaleSection ? ' active' : '') + '" onclick="selectMoctSection(\\'' + s.id + '\\')">' + s.title + '</button>'
+  ).join('');
+  const cur = MOCTALE_SECTIONS.find((s) => s.id === moctaleSection) || MOCTALE_SECTIONS[0];
+  let fields = '';
+  if (cur.id === 'explore') {
+    fields = '<label class="field"><span class="field-label">Rail</span><select id="moctRailSelect">' +
+      MOCTALE_RAILS.map((r) => '<option>' + escapeAttr(r) + '</option>').join('') +
+      '</select></label>';
+  } else if (cur.id === 'schedule') {
+    fields =
+      '<label class="field"><span class="field-label">Show</span><select id="moctScopeSelect">' +
+        '<option value="released">Released</option><option value="today">Today</option><option value="both">Both (today first)</option></select></label>' +
+      '<label class="field"><span class="field-label">Films</span><select id="moctFilmsSelect">' +
+        '<option value="both">In Theatres + On OTT</option><option value="theatre">In Theatres</option><option value="ott">On OTT</option></select></label>' +
+      '<label class="field"><span class="field-label">Shows</span><select id="moctShowsSelect">' +
+        '<option value="both">New Show + New Season</option><option value="new_show">New Show</option><option value="new_season">New Season</option></select></label>';
+  } else {
+    fields = '<label class="field moct-link-field"><span class="field-label">Link</span>' +
+      '<input class="url-input" id="moctUrlInput" placeholder="https://www.moctale.in/' +
+      (cur.id === 'collection' || cur.id === 'franchise' ? 'explore/collection/Q6VCHL0I' : cur.id === 'ranking' ? 'top-100/perfection' : 'discover?is_editor_choice=true') +
+      '" spellcheck="false"></label>';
+  }
+  return '<div class="moct-sections">' + tabs + '</div>' +
+    '<div class="moct-secdesc">' + escapeAttr(cur.desc) + '</div>' +
+    '<label class="field"><span class="field-label">Name</span><input class="name-input" id="createMoctNameInput" placeholder="Name - e.g. Moctale Top 100" spellcheck="false"></label>' +
+    fields +
+    '<label class="field"><span class="field-label">Type</span><select id="createMoctTypeSelect">' + moctaleTypeOptions('all') + '</select></label>' +
+    '<label class="pages-field">Items<input class="max-pages" id="createMoctItemsInput" type="number" min="0" max="200" value="100" title="0 = all items"></label>' +
+    '<span class="body-actions"><button onclick="confirmCreateMoct()">Add</button><button type="button" class="secondary" onclick="hideCreateMoct()">Cancel</button></span>';
+}
+
+function selectMoctSection(id) { moctaleSection = id; renderMoctale(); }
+function showCreateMoct() {
+  const b = document.getElementById('createMoctBtn'), r = document.getElementById('createMoctRow');
+  if (!b || !r) return; b.style.display = 'none'; r.style.display = 'flex';
+  const n = document.getElementById('createMoctNameInput'); if (n) n.focus();
+}
+function hideCreateMoct() {
+  const b = document.getElementById('createMoctBtn'), r = document.getElementById('createMoctRow');
+  if (!b || !r) return; b.style.display = ''; r.style.display = 'none';
+}
+// Client mirror of the server parser (src/config.js). Same allowlist.
+function moctaleParseLink(raw) {
+  let u; try { u = new URL(String(raw || '')); } catch (e) { return null; }
+  if (u.protocol !== 'https:') return null;
+  if (u.hostname !== 'moctale.in' && u.hostname !== 'www.moctale.in') return null;
+  const path = u.pathname.replace(new RegExp('/+$'), '') || '/';
+  if (new RegExp('^/explore/collection/[A-Za-z0-9]{8}$').test(path)) return { kind: 'collection', code: path.split('/').pop() };
+  if (new RegExp('^/top-100/[a-z0-9-]+$').test(path) || new RegExp('^/monthly-ranking/[a-z0-9-]+$').test(path)) return { kind: 'ranking' };
+  if (path === '/discover') return { kind: 'discover' };
+  if (path === '/schedule') return { kind: 'schedule' };
+  return null;
+}
+
+async function confirmCreateMoct() {
+  const lists = state.moctale.lists;
+  const name = (document.getElementById('createMoctNameInput').value || '').trim();
+  const type = document.getElementById('createMoctTypeSelect').value;
+  const itemsEl = document.getElementById('createMoctItemsInput');
+  const n = itemsEl ? parseInt(itemsEl.value, 10) : NaN;
+  const maxItems = n === 0 ? 0 : (Number.isFinite(n) ? Math.min(200, Math.max(1, n)) : 100);
+
+  if (!name) { setStatus('List needs a name.', 'error'); return; }
+  if (lists.length >= 30) { setStatus('Moctale list cap reached (30). Remove one first.', 'error'); return; }
+  if (lists.some((l) => l.name.toLowerCase() === name.toLowerCase())) { setStatus('A list with that name already exists.', 'error'); return; }
+
+  const row = { id: '', name, listType: moctaleSection, url: '', filters: {}, type, maxItems, enabled: true };
+  if (moctaleSection === 'explore') {
+    const rail = document.getElementById('moctRailSelect').value;
+    if (!rail) { setStatus('Pick a rail.', 'error'); return; }
+    row.filters = { rail };
+  } else if (moctaleSection === 'schedule') {
+    row.filters = {
+      scope: document.getElementById('moctScopeSelect').value,
+      films: document.getElementById('moctFilmsSelect').value,
+      shows: document.getElementById('moctShowsSelect').value,
+    };
+  } else {
+    const url = (document.getElementById('moctUrlInput').value || '').trim();
+    const parsed = moctaleParseLink(url);
+    if (!parsed) { setStatus('Paste a valid moctale.in link for this section.', 'error'); return; }
+    if (parsed.kind !== moctaleSection) { setStatus('That link is a ' + parsed.kind + ' link, not ' + moctaleSection + '.', 'error'); return; }
+    if (lists.some((l) => l.url === url)) { setStatus('That link is already added.', 'error'); return; }
+    row.url = url;
+  }
+  // Same id scheme as the server (sha256 -> 8 chars).
+  row.id = await moctaleIdFor(row.listType + ':' + row.url + ':' + row.type + ':' + JSON.stringify(row.filters));
+  state.moctale.lists.push(row);
+  hideCreateMoct();
+  renderMoctale();
+  setStatus('List added. Press Save to keep it.', 'ok');
+}
+
+function updateMoctale(i, key, value) {
+  const l = state.moctale.lists[i];
+  if (!l) return;
+  if (key === 'maxItems') {
+    const n = parseInt(value, 10);
+    l.maxItems = n === 0 ? 0 : (Number.isFinite(n) ? Math.min(200, Math.max(1, n)) : 100);
+    const f = document.querySelector('#moctcard-' + i + ' .max-pages');
+    if (f) f.value = l.maxItems;
+  } else {
+    l[key] = value;
+  }
+}
+function toggleMoctale(i) {
+  const l = state.moctale.lists[i];
+  if (!l) return;
+  l.enabled = !l.enabled;
+  if (!l.enabled && listNameEditIndex === i) listNameEditIndex = -1;
+  renderMoctale();
+}
+async function moctaleIdFor(key) {
+  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  try {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key));
+    const hex = Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    let out = '';
+    for (let i = 0; i < 8; i++) out += chars[parseInt(hex[i], 16) % chars.length];
+    return 'moctale_' + out;
+  } catch (e) {
+    return 'moctale_' + Math.random().toString(36).slice(2, 10).padEnd(8, '0');
+  }
+}
+
 function askDelete(i) {
   // F13: moduleLists() covers ALL four modules (simkl included) - the old
   // hand-rolled chain fell through to scraper on the simkl tab, so a
@@ -1875,7 +2106,7 @@ function askDelete(i) {
   document.getElementById('deleteConfirmTitle').textContent = "Delete '" + l.name + "'?";
   document.getElementById('deleteConfirmBody').textContent = activeModule === 'official'
     ? 'Removes this list from your addon and deletes its data files. You can re-add it later from the Add Official List picker.'
-    : activeModule === 'tvstats' || activeModule === 'rt'
+    : activeModule === 'tvstats' || activeModule === 'rt' || activeModule === 'moctale'
       ? 'Removes this chart and its saved item count. You can re-add the chart URL later.'
       : 'Removes this list and its saved filters, tiers, and pages settings. You can re-add the URL later but tuning is lost.';
   document.getElementById('deleteConfirmDlg').showModal();
@@ -2268,6 +2499,7 @@ async function performSingleRefresh(i) {
       : m === 'tmdb' ? { page: 'tmdb', id: 'tmdb_discover_' + list.mediaType + '_' + list.discoverListId }
       : m === 'tvstats' ? { page: 'tvstats', id: list.id }
       : m === 'rt' ? { page: 'rt', id: list.id }
+      : m === 'moctale' ? { page: 'moctale', id: list.id }
       : { id: list.id };
     const res = await fetch(ORIGIN + '/trigger-refresh', {
       method: 'POST',

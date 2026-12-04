@@ -2,7 +2,7 @@
 // live in the repo's data/ dir (GitHub Pages); the worker is a thin
 // fetcher, never touching mdblist itself.
 
-import { loadConfig, migrateConfig, configVersion, listContentHash, tmdbContentHash, tvstatsContentHash, rtContentHash, normalizeTmdbList, addRuns, getRuns, saveConfig, runsKeyFor, tmdbCatalogId, officialCatalogsFor, OFFICIAL_RUNS_KEY, SIMKL_CATALOGS, SIMKL_RUNS_KEY, TMDB_RUNS_KEY, TVSTATS_RUNS_KEY, RT_RUNS_KEY } from "./config.js";
+import { loadConfig, migrateConfig, configVersion, listContentHash, tmdbContentHash, tvstatsContentHash, rtContentHash, moctaleContentHash, normalizeTmdbList, addRuns, getRuns, saveConfig, runsKeyFor, tmdbCatalogId, officialCatalogsFor, OFFICIAL_RUNS_KEY, SIMKL_CATALOGS, SIMKL_RUNS_KEY, TMDB_RUNS_KEY, TVSTATS_RUNS_KEY, RT_RUNS_KEY, MOCTALE_RUNS_KEY } from "./config.js";
 import { dispatchScraperWorkflow } from "./dispatch.js";
 import { normalizeSchedules, nextSlotAfter, upcomingFires, SCHEDULE_MODULES } from "./schedule.js";
 import { isAuthEnabled } from "./auth.js";
@@ -19,6 +19,7 @@ export const SIMKL_WORKFLOW = "simkl.yml";
 export const TMDB_WORKFLOW = "tmdb.yml";
 export const TVSTATS_WORKFLOW = "tvstats.yml";
 export const RT_WORKFLOW = "rt.yml";
+export const MOCTALE_WORKFLOW = "moctale.yml";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -110,9 +111,18 @@ export async function buildManifest(env) {
   const rtCatalogs = cfg.rt.lists
     .filter((l) => l.enabled)
     .map((l) => ({ name: l.name, id: l.id, type: l.type, extra: [{ name: "skip", isRequired: false }] }));
+  // Moctale: a type=all row yields TWO Stremio catalogs (movie + series) -
+  // the protocol has no "all" type. Disabling the row hides both.
+  const moctaleCatalogs = cfg.moctale.lists
+    .filter((l) => l.enabled)
+    .flatMap((l) => l.type === "all"
+      ? [{ name: `${l.name} — Movies`, id: `${l.id}_m`, type: "movie", extra: [{ name: "skip", isRequired: false }] },
+         { name: `${l.name} — Shows`, id: `${l.id}_s`, type: "series", extra: [{ name: "skip", isRequired: false }] }]
+      : [{ name: l.name, id: l.id, type: l.type, extra: [{ name: "skip", isRequired: false }] }]);
   const catalogs = [
     ...tvstatsCatalogs,
     ...rtCatalogs,
+    ...moctaleCatalogs,
     ...enabled.map((l) => ({
       name: l.name,
       id: l.id,
@@ -197,6 +207,19 @@ function rowToMetaTvstats(row) {
   };
 }
 
+// Moctale data files (data/moctale_*.json) carry the same 5-field metas.
+// A type=all row writes _m/_s files, each already single-typed; the
+// catalog type is still authoritative (stomped like RT).
+function rowToMetaMoctale(row, type) {
+  return {
+    id: row.id || row.imdb_id,
+    type: type === "series" ? "series" : "movie",
+    name: row.name || row.title,
+    poster: row.poster || undefined,
+    releaseInfo: row.releaseInfo || undefined,
+  };
+}
+
 // RT data files (data/rt_*.json) carry the same 5-field metas - id/name
 // pass through, type is the operator-chosen list type (stomped from the
 // catalog type like scraper rows, since a list never mixes kinds).
@@ -231,13 +254,18 @@ export async function handleCatalog(env, catalogType, catalogId, skip) {
   const tmdbList = cfg.tmdb.lists.find((l) => tmdbCatalogId(l) === catalogId);
   const tvstatsList = cfg.tvstats.lists.find((l) => l.id === catalogId);
   const rtList = cfg.rt.lists.find((l) => l.id === catalogId);
-  const metaOf = official ? rowToMetaOfficial : simkl ? rowToMetaSimkl : tmdbList ? rowToMetaTmdb : tvstatsList ? rowToMetaTvstats : rtList ? rowToMetaRt : rowToMeta;
+  // A moctale type=all row has two catalog ids (`<id>_m` / `<id>_s`); a
+  // single-typed row uses its plain id. Strip the suffix to find the row.
+  const moctaleSuffix = /_([ms])$/.exec(catalogId);
+  const moctaleBaseId = moctaleSuffix ? catalogId.slice(0, -2) : catalogId;
+  const moctaleList = cfg.moctale.lists.find((l) => l.id === moctaleBaseId);
+  const metaOf = official ? rowToMetaOfficial : simkl ? rowToMetaSimkl : tmdbList ? rowToMetaTmdb : tvstatsList ? rowToMetaTvstats : rtList ? rowToMetaRt : moctaleList ? rowToMetaMoctale : rowToMeta;
 
   // B11 (actual contract): unknown ids return empty; ids of DISABLED
   // modules keep serving their data on purpose - the manifest gates what
   // clients can discover, while direct catalog URLs stay valid across a
   // disable/enable cycle.
-  if (!official && !simkl && !list && !tmdbList && !tvstatsList && !rtList) return json({ metas: [] });
+  if (!official && !simkl && !list && !tmdbList && !tvstatsList && !rtList && !moctaleList) return json({ metas: [] });
 
   let data;
   try {
@@ -270,6 +298,7 @@ export async function handleStatus(env, request, cfg = null) {
   const tmdb = page === "tmdb";
   const tvstats = page === "tvstats";
   const rt = page === "rt";
+  const moctale = page === "moctale";
   // F28: statusPageResponse loads the config once and passes it in - four
   // module renders then cost one config read instead of four (plus the
   // seed/heal write-window collapses from up to 4x to 1x). Direct callers
@@ -285,7 +314,9 @@ export async function handleStatus(env, request, cfg = null) {
           ? await getRuns(env.STORE, TVSTATS_RUNS_KEY)
           : rt
             ? await getRuns(env.STORE, RT_RUNS_KEY)
-            : await getRuns(env.STORE, "runs:scraper");
+            : moctale
+              ? await getRuns(env.STORE, MOCTALE_RUNS_KEY)
+              : await getRuns(env.STORE, "runs:scraper");
   const listById = new Map(cfg.scraper.lists.map((l) => [l.id, l.name]));
   // Official/simkl runs are keyed by catalog id (mdboff_<slug>_<movie|show>),
   // but the operator-renamed name lives on the config list - resolve the
@@ -298,14 +329,16 @@ export async function handleStatus(env, request, cfg = null) {
   const tmdbByName = new Map(cfg.tmdb.lists.map((l) => [tmdbCatalogId(l), l.name]));
   const tvstatsByName = new Map(cfg.tvstats.lists.map((l) => [l.id, l.name]));
   const rtByName = new Map(cfg.rt.lists.map((l) => [l.id, l.name]));
-  const nameFor = (r) => listById.get(r.catalog_id) ?? officialByName.get(r.catalog_id) ?? simklByName.get(r.catalog_id) ?? tmdbByName.get(r.catalog_id) ?? tvstatsByName.get(r.catalog_id) ?? rtByName.get(r.catalog_id) ?? r.catalog_id;
+  // type=all rows write runs under _m/_s - map those back to the row name.
+  const moctaleByName = new Map(cfg.moctale.lists.flatMap((l) => [[l.id, l.name], [`${l.id}_m`, l.name], [`${l.id}_s`, l.name]]));
+  const nameFor = (r) => listById.get(r.catalog_id) ?? officialByName.get(r.catalog_id) ?? simklByName.get(r.catalog_id) ?? tmdbByName.get(r.catalog_id) ?? tvstatsByName.get(r.catalog_id) ?? rtByName.get(r.catalog_id) ?? moctaleByName.get(r.catalog_id) ?? r.catalog_id;
   const out = runs.slice(0, 30).map((r) => ({
     catalog_name: nameFor(r),
     catalog_id: r.catalog_id,
     // TVStats/RT runs are single-chart fetches - a "pages" count would
     // always read 1 and mislead, so the field is omitted and the status
     // page renders a dash. The item count rides in movies_found as usual.
-    ...(official || simkl || tmdb ? { api_pages: r.pages_scraped } : tvstats || rt ? {} : { pages_scraped: r.pages_scraped }),
+    ...(official || simkl || tmdb ? { api_pages: r.pages_scraped } : tvstats || rt || moctale ? {} : { pages_scraped: r.pages_scraped }),
     triggered_by: r.triggered_by === "scheduled" ? "scheduled" : "manual",
     movies_found: r.movies_found,
     status: r.status,
@@ -325,8 +358,9 @@ export async function handleSaveConfig(env, request) {
         !body.simkl || !Array.isArray(body.simkl.lists) ||
         !body.tmdb || !Array.isArray(body.tmdb.lists) ||
         !body.tvstats || !Array.isArray(body.tvstats.lists) ||
-        !body.rt || !Array.isArray(body.rt.lists)) {
-      return json({ error: "Invalid config body - expected { scraper, official, simkl, tmdb, tvstats, rt: { lists: [] } }" }, 400);
+        !body.rt || !Array.isArray(body.rt.lists) ||
+        !body.moctale || !Array.isArray(body.moctale.lists)) {
+      return json({ error: "Invalid config body - expected { scraper, official, simkl, tmdb, tvstats, rt, moctale: { lists: [] } }" }, 400);
     }
     // Note: read-modify-write has no lock - concurrent saves can clobber
     // each other. Accepted for a single-operator admin page.
@@ -471,6 +505,19 @@ export async function handleSaveConfig(env, request) {
     const rtRemoved = current.rt.lists.filter((l) => !nextRtIds.has(l.id));
     const rtGenerateIds = rtAddedOrChanged.filter((l) => l.enabled).map((l) => l.id);
     const rtDeleteIds = rtRemoved.map((l) => l.id);
+    // Moctale diff: same content-hash compare. A type=all row writes TWO
+    // data files (_m/_s), so a delete must remove both - the delete list
+    // carries the raw id and the scraper expands it.
+    const prevMoctaleById = new Map(current.moctale.lists.map((l) => [l.id, l]));
+    const moctaleAddedOrChanged = incoming.moctale.lists.filter((l) => {
+      const prev = prevMoctaleById.get(l.id);
+      if (!prev) return true;
+      return moctaleContentHash(l) !== moctaleContentHash(prev);
+    });
+    const nextMoctaleIds = new Set(incoming.moctale.lists.map((l) => l.id));
+    const moctaleRemoved = current.moctale.lists.filter((l) => !nextMoctaleIds.has(l.id));
+    const moctaleGenerateIds = moctaleAddedOrChanged.filter((l) => l.enabled).map((l) => l.id);
+    const moctaleDeleteIds = moctaleRemoved.map((l) => l.id);
 
     // Both dispatches fire before the persist: save is the last step, so
     // no config write happens on any dispatch failure and no workflow
@@ -534,6 +581,15 @@ export async function handleSaveConfig(env, request) {
       });
       if (!dispatchResult.dispatched) {
         return json({ ok: false, error: "Save rejected - GitHub rt dispatch failed: " + dispatchResult.reason }, 502);
+      }
+    }
+    if (moctaleGenerateIds.length > 0) {
+      dispatchResult = await dispatchScraperWorkflow(env, {
+        workflow: env.GH_MOCTALE_WORKFLOW || MOCTALE_WORKFLOW,
+        inputs: { ids: moctaleGenerateIds.join(","), config_version: expectedVersion },
+      });
+      if (!dispatchResult.dispatched) {
+        return json({ ok: false, error: "Save rejected - GitHub moctale dispatch failed: " + dispatchResult.reason }, 502);
       }
     }
     if (dispatch.length > 0) {
@@ -612,6 +668,15 @@ export async function handleSaveConfig(env, request) {
         return json({ ok: false, error: "Save rejected - GitHub rt cleanup dispatch failed: " + dispatchResult.reason }, 502);
       }
     }
+    if (moctaleDeleteIds.length > 0) {
+      dispatchResult = await dispatchScraperWorkflow(env, {
+        workflow: env.GH_MOCTALE_WORKFLOW || MOCTALE_WORKFLOW,
+        inputs: { action: "delete", delete_ids: moctaleDeleteIds.join(","), config_version: expectedVersion },
+      });
+      if (!dispatchResult.dispatched) {
+        return json({ ok: false, error: "Save rejected - GitHub moctale cleanup dispatch failed: " + dispatchResult.reason }, 502);
+      }
+    }
 
     // Both dispatches accepted - now persist. (Worker fires 204 on GH's
     // accept; the workflow may still fail 5min later, but by then the
@@ -672,6 +737,11 @@ export async function handleSaveConfig(env, request) {
         .filter((l) => l.enabled && rtGenerateIds.includes(l.id))
         .map((l) => l.name),
       rtRemoved: rtRemoved.map((l) => l.name),
+      moctaleChanged: moctaleAddedOrChanged.map((l) => l.name),
+      moctaleDispatched: incoming.moctale.lists
+        .filter((l) => l.enabled && moctaleGenerateIds.includes(l.id))
+        .map((l) => l.name),
+      moctaleRemoved: moctaleRemoved.map((l) => l.name),
       github: dispatchResult,
     });
   } catch (e) {
@@ -868,7 +938,7 @@ export async function handleTriggerRefresh(env, request) {
       if (text) {
         const parsed = JSON.parse(text);
         singleId = parsed.id ?? null;
-        page = parsed.page === "official" || parsed.page === "simkl" || parsed.page === "tmdb" || parsed.page === "tvstats" || parsed.page === "rt" || parsed.page === "scraper" ? parsed.page : null;
+        page = parsed.page === "official" || parsed.page === "simkl" || parsed.page === "tmdb" || parsed.page === "tvstats" || parsed.page === "rt" || parsed.page === "moctale" || parsed.page === "scraper" ? parsed.page : null;
         // F27: a present-but-unrecognized page must fail closed, not fall
         // through to a full scraper refresh (a typo would scrape everything).
         // Absent/empty page keeps the scraper-default behaviour for {id}-only
@@ -1010,6 +1080,31 @@ export async function handleTriggerRefresh(env, request) {
       return json({ error: "GitHub Actions dispatch failed: " + result.reason }, 501);
     }
     return json({ ok: true, lists: ids, workflow: RT_WORKFLOW });
+  }
+
+  if (page === "moctale") {
+    const enabledQ = cfg.moctale.lists.filter((l) => l.enabled);
+    if (!singleId && enabledQ.length === 0) return json({ ok: true, lists: [] });
+    let ids;
+    if (singleId) {
+      // Strip a _m/_s suffix: the UI may refresh a two-catalog row by its
+      // per-catalog id, but the dispatch takes the row id.
+      const base = singleId.replace(/_[ms]$/, "");
+      const list = cfg.moctale.lists.find((l) => l.id === base);
+      if (!list) return json({ error: "Unknown Moctale list." }, 404);
+      if (!list.enabled) return json({ error: `"${list.name}" is disabled - enable it first.` }, 400);
+      ids = [list.id];
+    } else {
+      ids = enabledQ.map((l) => l.id);
+    }
+    const result = await dispatchScraperWorkflow(env, {
+      workflow: env.GH_MOCTALE_WORKFLOW || MOCTALE_WORKFLOW,
+      inputs: { ids: ids.join(",") },
+    });
+    if (!result.dispatched) {
+      return json({ error: "GitHub Actions dispatch failed: " + result.reason }, 501);
+    }
+    return json({ ok: true, lists: ids, workflow: MOCTALE_WORKFLOW });
   }
 
   // Scraper page default (no body / no page): all enabled scraper lists.
