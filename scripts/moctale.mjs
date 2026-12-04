@@ -51,14 +51,10 @@ export async function proxyJson(pathAndQuery, origin = WORKER_ORIGIN) {
   const key = process.env.MOCTALE_PROXY_KEY || "";
   const target = "https://www.moctale.in" + pathAndQuery;
   const url = `${origin}/moctale-fetch?url=${encodeURIComponent(target)}`;
-  // Browser-like headers: the worker URL is itself behind Cloudflare, which
-  // can challenge a bare CI request with "Just a moment". Match a real client.
-  const headers = {
-    Accept: "application/json",
-    "Accept-Language": "en-US,en;q=0.9",
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-    "Referer": `${origin}/configure`,
-  };
+  // Match rt.mjs exactly: NO custom User-Agent (a non-browser UA like
+  // "my-list-moctale" trips Cloudflare's bot rule on the runner -> "Just a
+  // moment"). The worker's own fetch to moctale is what must look browser-like.
+  const headers = {};
   if (key) headers["x-proxy-key"] = key;
   // 429/5xx back off exponentially; 4xx fails fast (same contract as rt).
   for (let attempt = 1; attempt <= 4; attempt++) {
