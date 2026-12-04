@@ -46,38 +46,57 @@ const SELFTEST = process.argv.includes("--selftest");
 // Every moctale read goes through the worker: it holds the session cookie,
 // is host/path/param allowlisted, and requires the proxy key. This script
 // NEVER talks to moctale directly - so it can never leak the cookie.
+// One shared httpcloak session: it presents a real Chrome TLS/HTTP2
+// fingerprint, so Cloudflare's managed challenge on the worker's own edge
+// (which blocks a plain Node fetch from a runner IP — verified: bare fetch
+// gets "Just a moment", httpcloak gets our JSON) does not fire.
+let _sessionPromise = null;
+async function getSession() {
+  if (!_sessionPromise) {
+    _sessionPromise = import("httpcloak").then(({ Session }) => {
+      const s = new Session({ preset: "chrome-latest" });
+      return s;
+    }).catch(() => null);
+  }
+  return _sessionPromise;
+}
+
 export async function proxyJson(pathAndQuery, origin = WORKER_ORIGIN) {
   if (!origin) throw new Error("WORKER_ORIGIN is not set");
   const key = process.env.MOCTALE_PROXY_KEY || "";
   const target = "https://www.moctale.in" + pathAndQuery;
   const url = `${origin}/moctale-fetch?url=${encodeURIComponent(target)}`;
-  // Match rt.mjs exactly: NO custom User-Agent (a non-browser UA like
-  // "my-list-moctale" trips Cloudflare's bot rule on the runner -> "Just a
-  // moment"). The worker's own fetch to moctale is what must look browser-like.
   const headers = {};
   if (key) headers["x-proxy-key"] = key;
-  // 429/5xx back off exponentially; 4xx fails fast (same contract as rt).
+
   for (let attempt = 1; attempt <= 4; attempt++) {
-    const res = await fetch(url, { headers, signal: AbortSignal.timeout(120000) });
-    if (res.status === 409) throw new Error("moctale session missing - the login workflow must run first");
-    // 403 included: the worker URL's own Cloudflare edge occasionally serves a
-    // cold-IP "Just a moment" on the FIRST hit then stable 200s (same pattern
-    // rt.mjs retries). Retrying clears it.
-    if (res.status === 403 || res.status === 429 || res.status >= 500) {
-      if (attempt === 4) {
-        let tail = ""; try { tail = (await res.text()).slice(0, 120); } catch {}
-        throw new Error(`proxy ${res.status} for ${pathAndQuery} :: ${tail}`);
+    let status, text;
+    try {
+      const session = await getSession();
+      if (session) {
+        const res = await session.get(url, { headers, timeout: 120 });
+        status = res.statusCode; text = res.text || "";
+      } else {
+        // fallback when httpcloak cannot load (should not happen in CI)
+        const res = await fetch(url, { headers, signal: AbortSignal.timeout(120000) });
+        status = res.status; text = await res.text();
       }
-      const wait = 5000 * attempt * attempt;  // 5s, 20s, 45s
-      console.warn(`  [retry] ${res.status} for ${pathAndQuery.slice(0, 40)} - waiting ${wait}ms`);
-      await sleep(wait);
-      continue;
+    } catch (e) {
+      if (attempt === 4) throw new Error(`proxy network error for ${pathAndQuery}: ${e.message}`);
+      await sleep(5000 * attempt); continue;
     }
-    if (!res.ok) {
-      let body = ""; try { body = (await res.text()).slice(0, 200); } catch {}
-      throw new Error(`proxy ${res.status} for ${pathAndQuery} :: ${body}`);
+    if (/Just a moment|challenges\.cloudflare/i.test(text)) {
+      // CF edge challenge, not our app - back off and retry
+      if (attempt === 4) throw new Error(`worker edge challenge (CF) for ${pathAndQuery}`);
+      await sleep(5000 * attempt * attempt); continue;
     }
-    return res.json();
+    if (status === 409) throw new Error("moctale session missing - the login workflow must run first");
+    if (status === 403 || status === 429 || status >= 500) {
+      if (attempt === 4) throw new Error(`proxy ${status} for ${pathAndQuery} :: ${String(text).slice(0, 160)}`);
+      await sleep(5000 * attempt * attempt); continue;
+    }
+    if (status < 200 || status >= 300) throw new Error(`proxy ${status} for ${pathAndQuery} :: ${String(text).slice(0, 160)}`);
+    return JSON.parse(text);
   }
   throw new Error(`proxy failed for ${pathAndQuery}`);
 }

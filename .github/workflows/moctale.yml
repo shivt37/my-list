@@ -67,6 +67,10 @@ jobs:
           echo "config_version=$SANITIZED_VERSION" >> "$GITHUB_OUTPUT"
           echo "origin=$SANITIZED_ORIGIN" >> "$GITHUB_OUTPUT"
 
+      - name: Install httpcloak (Chrome TLS fingerprint for the worker edge)
+        working-directory: scripts
+        run: npm ci --omit=dev --ignore-scripts || npm install --omit=dev --ignore-scripts
+
       - name: Wait for KV consistency
         if: ${{ steps.sanitize.outputs.config_version != '' }}
         env:

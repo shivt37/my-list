@@ -8,8 +8,12 @@
     "scrape": "node scrape.mjs"
   },
   "dependencies": {
+    "httpcloak": "^1.7.4",
     "puppeteer": "^25.3.0",
     "puppeteer-extra": "^3.3.6",
     "puppeteer-extra-plugin-stealth": "^2.11.2"
+  },
+  "allowScripts": {
+    "koffi@2.16.4": true
   }
 }
