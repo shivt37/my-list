@@ -922,10 +922,14 @@ export async function handleMoctaleFetch(env, request) {
   if (!stored || !stored.token) return json({ error: "No moctale session (login job has not run)." }, 409);
   const headers = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-    Accept: "application/json",
+    Accept: "application/json, text/plain, */*",
     "Accept-Language": "en-US,en;q=0.9",
+    // Browser fetch-metadata: moctale's edge can otherwise answer a bare
+    // worker fetch with a "Just a moment" challenge (CF) instead of the JSON.
     Referer: "https://www.moctale.in/",
     Origin: "https://www.moctale.in",
+    "X-Requested-With": "XMLHttpRequest",
+    "Sec-Fetch-Site": "same-origin", "Sec-Fetch-Mode": "cors", "Sec-Fetch-Dest": "empty",
     Cookie: `auth_token=${stored.token}`,
   };
   try {
