@@ -246,7 +246,7 @@ export function buildConfigurePage(origin, config, opts = {}) {
   .moct-create { flex-direction: column; align-items: stretch; }
   .moct-sections { display: flex; flex-wrap: wrap; gap: 6px; }
   .moct-sec { background: transparent; border: 1px solid #252833; color: var(--muted); border-radius: 6px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
-  .moct-sec.active { border-color: #06b6d4; color: #fff; background: rgba(6, 182, 212, .12); }
+  .moct-sec.active { border-color: var(--accent); color: var(--accent); background: rgba(6, 182, 212, .12); }
   .moct-secdesc { font-size: 11px; color: var(--muted); line-height: 1.5; }
   .moct-link-field { flex-basis: 100%; }
   .moct-src { flex-basis: 100%; font-family: ui-monospace, monospace; font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1951,12 +1951,15 @@ function renderMoctale() {
   }).join('');
 
   const emptyHint = lists.length ? '' : '<div class="empty">No Moctale lists yet - add your first below.</div>';
+  // One state drives both: the Add button and the form are never both shown.
+  const formOpen = moctCreateOpen || !lists.length;
+  const triggerStyle = formOpen && lists.length ? ' style="display:none"' : '';
   const trigger = lists.length
-    ? '<button class="btn-create-list" id="createMoctBtn" onclick="showCreateMoct()">' +
+    ? '<button class="btn-create-list" id="createMoctBtn" onclick="showCreateMoct()"' + triggerStyle + '>' +
       '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>' +
       'Add List</button>'
     : '';
-  const createOpen = (moctCreateOpen || !lists.length) ? ' style="display:flex"' : ' style="display:none"';
+  const createOpen = formOpen ? ' style="display:flex"' : ' style="display:none"';
   const createSlot =
     '<div class="create-slot">' + trigger +
       '<div class="create-form moct-create" id="createMoctRow"' + createOpen + '>' + moctaleCreateForm() + '</div>' +
