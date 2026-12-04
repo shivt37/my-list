@@ -2,7 +2,7 @@
   "catalog_id": "mdboff_justwatch-streaming-charts_movie",
   "name": "JustWatch Streaming Charts Movies & Shows",
   "type": "movie",
-  "scraped_at": 1796342429868,
+  "scraped_at": 1796385713005,
   "items": [
     {
       "imdb_id": "tt0093748",
@@ -13,20 +13,20 @@
       "poster": "https://image.tmdb.org/t/p/w200/fwi2cET87xArJCb8MdbWq2BZO3n.jpg"
     },
     {
-      "imdb_id": "tt27165187",
-      "type": "movie",
-      "title": "The End of Oak Street",
-      "year": 2026,
-      "release_date": "2026-08-12",
-      "poster": "https://image.tmdb.org/t/p/w200/7DmtuAK5gYGlMFA45Oxkl1bEpIC.jpg"
-    },
-    {
       "imdb_id": "tt0319343",
       "type": "movie",
       "title": "Elf",
       "year": 2003,
       "release_date": "2003-11-07",
       "poster": "https://image.tmdb.org/t/p/w200/oOleziEempUPu96jkGs0Pj6tKxj.jpg"
+    },
+    {
+      "imdb_id": "tt27165187",
+      "type": "movie",
+      "title": "The End of Oak Street",
+      "year": 2026,
+      "release_date": "2026-08-12",
+      "poster": "https://image.tmdb.org/t/p/w200/7DmtuAK5gYGlMFA45Oxkl1bEpIC.jpg"
     },
     {
       "imdb_id": "tt1392170",
@@ -37,20 +37,12 @@
       "poster": "https://image.tmdb.org/t/p/w200/apa5G43Hha7kH7wJG0gkkHT7FA9.jpg"
     },
     {
-      "imdb_id": "tt36413910",
+      "imdb_id": "tt12003946",
       "type": "movie",
-      "title": "The Mosquito Bowl",
-      "year": 2026,
-      "release_date": "2026-10-29",
-      "poster": "https://image.tmdb.org/t/p/w200/wf5oOf7Em9bBoXniXiXvnGtZ6qs.jpg"
-    },
-    {
-      "imdb_id": "tt0097958",
-      "type": "movie",
-      "title": "National Lampoon's Christmas Vacation",
-      "year": 1989,
-      "release_date": "1989-11-30",
-      "poster": "https://image.tmdb.org/t/p/w200/oat42hUw8XzKYUmfy0YLAxYd484.jpg"
+      "title": "Violent Night",
+      "year": 2022,
+      "release_date": "2022-11-30",
+      "poster": "https://image.tmdb.org/t/p/w200/e8CpMgdyihz9Td7amQDqubPuzfN.jpg"
     },
     {
       "imdb_id": "tt31349844",
@@ -69,20 +61,12 @@
       "poster": "https://image.tmdb.org/t/p/w200/b7Dr8Chzse8VagexAporUu2RtLx.jpg"
     },
     {
-      "imdb_id": "tt0099785",
+      "imdb_id": "tt36413910",
       "type": "movie",
-      "title": "Home Alone",
-      "year": 1990,
-      "release_date": "1990-11-16",
-      "poster": "https://image.tmdb.org/t/p/w200/onTSipZ8R3bliBdKfPtsDuHTdlL.jpg"
-    },
-    {
-      "imdb_id": "tt37287335",
-      "type": "movie",
-      "title": "Obsession",
+      "title": "The Mosquito Bowl",
       "year": 2026,
-      "release_date": "2026-05-13",
-      "poster": "https://image.tmdb.org/t/p/w200/bRwnj8WEKBCvmfeUNOukJPwB43K.jpg"
+      "release_date": "2026-10-29",
+      "poster": "https://image.tmdb.org/t/p/w200/wf5oOf7Em9bBoXniXiXvnGtZ6qs.jpg"
     },
     {
       "imdb_id": "tt12042730",
@@ -93,20 +77,44 @@
       "poster": "https://image.tmdb.org/t/p/w200/iOb2fjXLbpJgyQXe46n1WtGCnaa.jpg"
     },
     {
-      "imdb_id": "tt12003946",
+      "imdb_id": "tt0104940",
       "type": "movie",
-      "title": "Violent Night",
-      "year": 2022,
-      "release_date": "2022-11-30",
-      "poster": "https://image.tmdb.org/t/p/w200/e8CpMgdyihz9Td7amQDqubPuzfN.jpg"
+      "title": "The Muppet Christmas Carol",
+      "year": 1992,
+      "release_date": "1992-12-11",
+      "poster": "https://image.tmdb.org/t/p/w200/ssrV29QSVVJuemBHho0Qx7pFYak.jpg"
     },
     {
-      "imdb_id": "tt10545296",
+      "imdb_id": "tt0099785",
       "type": "movie",
-      "title": "The Hunger Games: The Ballad of Songbirds & Snakes",
-      "year": 2023,
-      "release_date": "2023-11-15",
-      "poster": "https://image.tmdb.org/t/p/w200/mBaXZ95R2OxueZhvQbcEWy2DqyO.jpg"
+      "title": "Home Alone",
+      "year": 1990,
+      "release_date": "1990-11-16",
+      "poster": "https://image.tmdb.org/t/p/w200/onTSipZ8R3bliBdKfPtsDuHTdlL.jpg"
+    },
+    {
+      "imdb_id": "tt0097958",
+      "type": "movie",
+      "title": "National Lampoon's Christmas Vacation",
+      "year": 1989,
+      "release_date": "1989-11-30",
+      "poster": "https://image.tmdb.org/t/p/w200/oat42hUw8XzKYUmfy0YLAxYd484.jpg"
+    },
+    {
+      "imdb_id": "tt37287335",
+      "type": "movie",
+      "title": "Obsession",
+      "year": 2026,
+      "release_date": "2026-05-13",
+      "poster": "https://image.tmdb.org/t/p/w200/bRwnj8WEKBCvmfeUNOukJPwB43K.jpg"
+    },
+    {
+      "imdb_id": "tt16995302",
+      "type": "movie",
+      "title": "The Man with the Bag",
+      "year": 2026,
+      "release_date": "2026-12-02",
+      "poster": "https://image.tmdb.org/t/p/w200/s5nq2q5tB9N0nUYsZE9LR1BuQw6.jpg"
     },
     {
       "imdb_id": "tt0170016",
@@ -117,12 +125,20 @@
       "poster": "https://image.tmdb.org/t/p/w200/8Cb5eOuidzi2l3oBA093WazikHR.jpg"
     },
     {
-      "imdb_id": "tt0104940",
+      "imdb_id": "tt10545296",
       "type": "movie",
-      "title": "The Muppet Christmas Carol",
-      "year": 1992,
-      "release_date": "1992-12-11",
-      "poster": "https://image.tmdb.org/t/p/w200/ssrV29QSVVJuemBHho0Qx7pFYak.jpg"
+      "title": "The Hunger Games: The Ballad of Songbirds & Snakes",
+      "year": 2023,
+      "release_date": "2023-11-15",
+      "poster": "https://image.tmdb.org/t/p/w200/mBaXZ95R2OxueZhvQbcEWy2DqyO.jpg"
+    },
+    {
+      "imdb_id": "tt35511966",
+      "type": "movie",
+      "title": "LA BOLA NEGRA",
+      "year": 2026,
+      "release_date": "2026-09-25",
+      "poster": "https://image.tmdb.org/t/p/w200/7HwFQTMghL6HOvzEnXYUvyuZXeh.jpg"
     },
     {
       "imdb_id": "tt2709692",
@@ -133,20 +149,12 @@
       "poster": "https://image.tmdb.org/t/p/w200/Al7DMUp8bqUN4JwXVNxfJYyv5cH.jpg"
     },
     {
-      "imdb_id": "tt32213169",
+      "imdb_id": "tt0095031",
       "type": "movie",
-      "title": "Way of the Warrior Kid",
-      "year": 2026,
-      "release_date": "2026-11-24",
-      "poster": "https://image.tmdb.org/t/p/w200/atI81xXKNVah7PJFBo3aXqQKtnG.jpg"
-    },
-    {
-      "imdb_id": "tt33095251",
-      "type": "movie",
-      "title": "Tony",
-      "year": 2026,
-      "release_date": "2026-08-07",
-      "poster": "https://image.tmdb.org/t/p/w200/uwZF5guNR5EnXkjIVTk4UPTVGiS.jpg"
+      "title": "Dirty Rotten Scoundrels",
+      "year": 1988,
+      "release_date": "1988-12-14",
+      "poster": "https://image.tmdb.org/t/p/w200/3176xH21fSetstKpEtAD1giHbyT.jpg"
     },
     {
       "imdb_id": "tt7131622",
@@ -157,12 +165,12 @@
       "poster": "https://image.tmdb.org/t/p/w200/8j58iEBw9pOXFD2L0nt0ZXeHviB.jpg"
     },
     {
-      "imdb_id": "tt0068359",
+      "imdb_id": "tt33095251",
       "type": "movie",
-      "title": "A Charlie Brown Thanksgiving",
-      "year": 1973,
-      "release_date": "1973-11-20",
-      "poster": "https://image.tmdb.org/t/p/w200/xmtGJz3uMqYmA6pEpZgDWMzbX2E.jpg"
+      "title": "Tony",
+      "year": 2026,
+      "release_date": "2026-08-07",
+      "poster": "https://image.tmdb.org/t/p/w200/uwZF5guNR5EnXkjIVTk4UPTVGiS.jpg"
     },
     {
       "imdb_id": "tt15047880",
@@ -173,44 +181,12 @@
       "poster": "https://image.tmdb.org/t/p/w200/AnJ8IQJI23hNpYXVNaythu061Ru.jpg"
     },
     {
-      "imdb_id": "tt0212338",
+      "imdb_id": "tt32213169",
       "type": "movie",
-      "title": "Meet the Parents",
-      "year": 2000,
-      "release_date": "2000-10-06",
-      "poster": "https://image.tmdb.org/t/p/w200/5tXJ9ctuyEOMUFLaeqRisbXowWs.jpg"
-    },
-    {
-      "imdb_id": "tt0095016",
-      "type": "movie",
-      "title": "Die Hard",
-      "year": 1988,
-      "release_date": "1988-07-15",
-      "poster": "https://image.tmdb.org/t/p/w200/7Bjd8kfmDSOzpmhySpEhkUyK2oH.jpg"
-    },
-    {
-      "imdb_id": "tt0457939",
-      "type": "movie",
-      "title": "The Holiday",
-      "year": 2006,
-      "release_date": "2006-12-05",
-      "poster": "https://image.tmdb.org/t/p/w200/h1ITOpvJN3Tw4Sy60w2QTfYMvdd.jpg"
-    },
-    {
-      "imdb_id": "tt32547691",
-      "type": "movie",
-      "title": "Pressure",
+      "title": "Way of the Warrior Kid",
       "year": 2026,
-      "release_date": "2026-05-28",
-      "poster": "https://image.tmdb.org/t/p/w200/gFjEggtrejCN79r6SXRjM269OtG.jpg"
-    },
-    {
-      "imdb_id": "tt0095031",
-      "type": "movie",
-      "title": "Dirty Rotten Scoundrels",
-      "year": 1988,
-      "release_date": "1988-12-14",
-      "poster": "https://image.tmdb.org/t/p/w200/3176xH21fSetstKpEtAD1giHbyT.jpg"
+      "release_date": "2026-11-24",
+      "poster": "https://image.tmdb.org/t/p/w200/atI81xXKNVah7PJFBo3aXqQKtnG.jpg"
     },
     {
       "imdb_id": "tt1160419",
@@ -221,12 +197,28 @@
       "poster": "https://image.tmdb.org/t/p/w200/v1tRXZ4JtD2Iv6fjkPvT4GiwslV.jpg"
     },
     {
-      "imdb_id": "tt4190530",
+      "imdb_id": "tt0457939",
       "type": "movie",
-      "title": "Anthropoid",
-      "year": 2016,
-      "release_date": "2016-08-12",
-      "poster": "https://image.tmdb.org/t/p/w200/5hUghRVVkBYufftfNQkGevY5AmE.jpg"
+      "title": "The Holiday",
+      "year": 2006,
+      "release_date": "2006-12-05",
+      "poster": "https://image.tmdb.org/t/p/w200/h1ITOpvJN3Tw4Sy60w2QTfYMvdd.jpg"
+    },
+    {
+      "imdb_id": "tt0095016",
+      "type": "movie",
+      "title": "Die Hard",
+      "year": 1988,
+      "release_date": "1988-07-15",
+      "poster": "https://image.tmdb.org/t/p/w200/7Bjd8kfmDSOzpmhySpEhkUyK2oH.jpg"
+    },
+    {
+      "imdb_id": "tt32547691",
+      "type": "movie",
+      "title": "Pressure",
+      "year": 2026,
+      "release_date": "2026-05-28",
+      "poster": "https://image.tmdb.org/t/p/w200/gFjEggtrejCN79r6SXRjM269OtG.jpg"
     },
     {
       "imdb_id": "tt26657236",
@@ -237,6 +229,14 @@
       "poster": "https://image.tmdb.org/t/p/w200/rhGx6E3qRNMgj3i5su2oukNHwIQ.jpg"
     },
     {
+      "imdb_id": "tt0212338",
+      "type": "movie",
+      "title": "Meet the Parents",
+      "year": 2000,
+      "release_date": "2000-10-06",
+      "poster": "https://image.tmdb.org/t/p/w200/5tXJ9ctuyEOMUFLaeqRisbXowWs.jpg"
+    },
+    {
       "imdb_id": "tt1856101",
       "type": "movie",
       "title": "Blade Runner 2049",
@@ -245,12 +245,12 @@
       "poster": "https://image.tmdb.org/t/p/w200/gajva2L0rPYkEWjzgFlBXCAVBE5.jpg"
     },
     {
-      "imdb_id": "tt0075148",
+      "imdb_id": "tt0060345",
       "type": "movie",
-      "title": "Rocky",
-      "year": 1976,
-      "release_date": "1976-12-03",
-      "poster": "https://image.tmdb.org/t/p/w200/raayaQ9WTUGolsYHPWc2bGonu58.jpg"
+      "title": "How the Grinch Stole Christmas!",
+      "year": 1966,
+      "release_date": "1966-12-18",
+      "poster": "https://image.tmdb.org/t/p/w200/7ir0iRuPK9OEuH569cp0nF5CJce.jpg"
     },
     {
       "imdb_id": "tt32261958",
@@ -269,28 +269,20 @@
       "poster": "https://image.tmdb.org/t/p/w200/VHSzNBTwxV8vh7wylo7O9CLdac.jpg"
     },
     {
-      "imdb_id": "tt16995302",
-      "type": "movie",
-      "title": "The Man with the Bag",
-      "year": 2026,
-      "release_date": "2026-12-02",
-      "poster": "https://image.tmdb.org/t/p/w200/s5nq2q5tB9N0nUYsZE9LR1BuQw6.jpg"
-    },
-    {
-      "imdb_id": "tt35511966",
-      "type": "movie",
-      "title": "LA BOLA NEGRA",
-      "year": 2026,
-      "release_date": "2026-09-25",
-      "poster": "https://image.tmdb.org/t/p/w200/7HwFQTMghL6HOvzEnXYUvyuZXeh.jpg"
-    },
-    {
       "imdb_id": "tt37675037",
       "type": "movie",
       "title": "Maddie's Secret",
       "year": 2026,
       "release_date": "2026-06-19",
       "poster": "https://image.tmdb.org/t/p/w200/vADal7sH7E9xFr4w2k4V3EPSzF6.jpg"
+    },
+    {
+      "imdb_id": "tt0075148",
+      "type": "movie",
+      "title": "Rocky",
+      "year": 1976,
+      "release_date": "1976-12-03",
+      "poster": "https://image.tmdb.org/t/p/w200/raayaQ9WTUGolsYHPWc2bGonu58.jpg"
     },
     {
       "imdb_id": "tt0314331",
@@ -301,12 +293,12 @@
       "poster": "https://image.tmdb.org/t/p/w200/7QPeVsr9rcFU9Gl90yg0gTOTpVv.jpg"
     },
     {
-      "imdb_id": "tt23289160",
+      "imdb_id": "tt4190530",
       "type": "movie",
-      "title": "Godzilla Minus One",
-      "year": 2023,
-      "release_date": "2023-11-03",
-      "poster": "https://image.tmdb.org/t/p/w200/2E2WTX0TJEflAged6kzErwqX1kt.jpg"
+      "title": "Anthropoid",
+      "year": 2016,
+      "release_date": "2016-08-12",
+      "poster": "https://image.tmdb.org/t/p/w200/5hUghRVVkBYufftfNQkGevY5AmE.jpg"
     },
     {
       "imdb_id": "tt0047673",
@@ -317,20 +309,12 @@
       "poster": "https://image.tmdb.org/t/p/w200/A5kBQsHKbIptxJyELEpHQJROCRj.jpg"
     },
     {
-      "imdb_id": "tt33296751",
+      "imdb_id": "tt23289160",
       "type": "movie",
-      "title": "Tuner",
-      "year": 2026,
-      "release_date": "2026-05-21",
-      "poster": "https://image.tmdb.org/t/p/w200/5OvA3i9wZs5jHu0DCrfmXlzAM67.jpg"
-    },
-    {
-      "imdb_id": "tt0038650",
-      "type": "movie",
-      "title": "It's a Wonderful Life",
-      "year": 1946,
-      "release_date": "1946-12-20",
-      "poster": "https://image.tmdb.org/t/p/w200/bSqt9rhDZx1Q7UZ86dBPKdNomp2.jpg"
+      "title": "Godzilla Minus One",
+      "year": 2023,
+      "release_date": "2023-11-03",
+      "poster": "https://image.tmdb.org/t/p/w200/2E2WTX0TJEflAged6kzErwqX1kt.jpg"
     },
     {
       "imdb_id": "tt35298123",
@@ -341,12 +325,28 @@
       "poster": "https://image.tmdb.org/t/p/w200/jcGvB76v8p1sqYXXkBetWASV0uM.jpg"
     },
     {
-      "imdb_id": "tt24818230",
+      "imdb_id": "tt0038650",
       "type": "movie",
-      "title": "Madden",
+      "title": "It's a Wonderful Life",
+      "year": 1946,
+      "release_date": "1946-12-20",
+      "poster": "https://image.tmdb.org/t/p/w200/bSqt9rhDZx1Q7UZ86dBPKdNomp2.jpg"
+    },
+    {
+      "imdb_id": "tt33296751",
+      "type": "movie",
+      "title": "Tuner",
       "year": 2026,
-      "release_date": "2026-11-18",
-      "poster": "https://image.tmdb.org/t/p/w200/bRa83oPFFPqaAF3wrpVWPqqfFel.jpg"
+      "release_date": "2026-05-21",
+      "poster": "https://image.tmdb.org/t/p/w200/5OvA3i9wZs5jHu0DCrfmXlzAM67.jpg"
+    },
+    {
+      "imdb_id": "tt21285562",
+      "type": "movie",
+      "title": "The Dog Stars",
+      "year": 2026,
+      "release_date": "2026-08-26",
+      "poster": "https://image.tmdb.org/t/p/w200/5O616X9vmRzQdB68PHzBewPittd.jpg"
     },
     {
       "imdb_id": "tt1951264",
@@ -357,12 +357,12 @@
       "poster": "https://image.tmdb.org/t/p/w200/vrQHDXjVmbYzadOXQ0UaObunoy2.jpg"
     },
     {
-      "imdb_id": "tt0970866",
+      "imdb_id": "tt37803364",
       "type": "movie",
-      "title": "Little Fockers",
-      "year": 2010,
-      "release_date": "2010-12-21",
-      "poster": "https://image.tmdb.org/t/p/w200/90mwPRNMmX9RUGVgKMJMJNQnYX8.jpg"
+      "title": "Possible Love",
+      "year": 2026,
+      "release_date": "2026-09-23",
+      "poster": "https://image.tmdb.org/t/p/w200/dLz9yHeLw4x4sD0WTSNi7HuK2ke.jpg"
     },
     {
       "imdb_id": "tt0120655",
@@ -373,14 +373,6 @@
       "poster": "https://image.tmdb.org/t/p/w200/oxhHl2YokTqcP44QK5tiTgjgLgk.jpg"
     },
     {
-      "imdb_id": "tt0290002",
-      "type": "movie",
-      "title": "Meet the Fockers",
-      "year": 2004,
-      "release_date": "2004-12-22",
-      "poster": "https://image.tmdb.org/t/p/w200/59fXm6N2x7QSbvt6BaBxTNBXGL8.jpg"
-    },
-    {
       "imdb_id": "tt0388419",
       "type": "movie",
       "title": "Christmas with the Kranks",
@@ -389,12 +381,12 @@
       "poster": "https://image.tmdb.org/t/p/w200/q866vL3KhAjbkZH1enT7AoxmRHx.jpg"
     },
     {
-      "imdb_id": "tt39316936",
+      "imdb_id": "tt24818230",
       "type": "movie",
-      "title": "Clashing Through the Snow",
+      "title": "Madden",
       "year": 2026,
-      "release_date": "2026-11-11",
-      "poster": "https://image.tmdb.org/t/p/w200/95K1Y96ELBDL3M8kyTVb5wocCtX.jpg"
+      "release_date": "2026-11-18",
+      "poster": "https://image.tmdb.org/t/p/w200/bRa83oPFFPqaAF3wrpVWPqqfFel.jpg"
     },
     {
       "imdb_id": "tt0816692",
@@ -405,54 +397,6 @@
       "poster": "https://image.tmdb.org/t/p/w200/yQvGrMoipbRoddT0ZR8tPoR7NfX.jpg"
     },
     {
-      "imdb_id": "tt0039628",
-      "type": "movie",
-      "title": "Miracle on 34th Street",
-      "year": 1947,
-      "release_date": "1947-06-04",
-      "poster": "https://image.tmdb.org/t/p/w200/vehuIm3y6BeMI7mYjxzaA1H8M0k.jpg"
-    },
-    {
-      "imdb_id": "tt0085334",
-      "type": "movie",
-      "title": "A Christmas Story",
-      "year": 1983,
-      "release_date": "1983-11-18",
-      "poster": "https://image.tmdb.org/t/p/w200/34nSHYqmb7222tiqiuKqKJmZiQa.jpg"
-    },
-    {
-      "imdb_id": "tt0113321",
-      "type": "movie",
-      "title": "Home for the Holidays",
-      "year": 1995,
-      "release_date": "1995-11-02",
-      "poster": "https://image.tmdb.org/t/p/w200/3zqlKdOttWyExzopVxglz50Vjxq.jpg"
-    },
-    {
-      "imdb_id": "tt37803364",
-      "type": "movie",
-      "title": "Possible Love",
-      "year": 2026,
-      "release_date": "2026-09-23",
-      "poster": "https://image.tmdb.org/t/p/w200/dLz9yHeLw4x4sD0WTSNi7HuK2ke.jpg"
-    },
-    {
-      "imdb_id": "tt39126701",
-      "type": "movie",
-      "title": "Holiday Ever After: A Disney World Wish Come True",
-      "year": 2026,
-      "release_date": "2026-11-28",
-      "poster": "https://image.tmdb.org/t/p/w200/vqcyrYS72RVy4AVATbaiOvwR8G1.jpg"
-    },
-    {
-      "imdb_id": "tt0338348",
-      "type": "movie",
-      "title": "The Polar Express",
-      "year": 2004,
-      "release_date": "2004-11-10",
-      "poster": "https://image.tmdb.org/t/p/w200/eOoCzH0MqeGr2taUZO4SwG416PF.jpg"
-    },
-    {
       "imdb_id": "tt32338669",
       "type": "movie",
       "title": "Mutiny",
@@ -461,52 +405,12 @@
       "poster": "https://image.tmdb.org/t/p/w200/pu2VxGlpGwffOx292w18b1tv96j.jpg"
     },
     {
-      "imdb_id": "tt1392214",
+      "imdb_id": "tt0970866",
       "type": "movie",
-      "title": "Prisoners",
-      "year": 2013,
-      "release_date": "2013-09-19",
-      "poster": "https://image.tmdb.org/t/p/w200/uhviyknTT5cEQXbn6vWIqfM4vGm.jpg"
-    },
-    {
-      "imdb_id": "tt28650488",
-      "type": "movie",
-      "title": "The Super Mario Galaxy Movie",
-      "year": 2026,
-      "release_date": "2026-04-01",
-      "poster": "https://image.tmdb.org/t/p/w200/eJGWx219ZcEMVQJhAgMiqo8tYY.jpg"
-    },
-    {
-      "imdb_id": "tt32565993",
-      "type": "movie",
-      "title": "The Sheep Detectives",
-      "year": 2026,
-      "release_date": "2026-04-30",
-      "poster": "https://image.tmdb.org/t/p/w200/iKy5460GdsoknM8ppmGlJbKxAKa.jpg"
-    },
-    {
-      "imdb_id": "tt0087363",
-      "type": "movie",
-      "title": "Gremlins",
-      "year": 1984,
-      "release_date": "1984-06-08",
-      "poster": "https://image.tmdb.org/t/p/w200/6m0F7fsXjQvUbCZrPWcJNrjvIui.jpg"
-    },
-    {
-      "imdb_id": "tt1448754",
-      "type": "movie",
-      "title": "Thanksgiving",
-      "year": 2023,
-      "release_date": "2023-11-16",
-      "poster": "https://image.tmdb.org/t/p/w200/f5f3TEVst1nHHyqgn7Z3tlwnBIH.jpg"
-    },
-    {
-      "imdb_id": "tt32393988",
-      "type": "movie",
-      "title": "Insidious: Out of the Further",
-      "year": 2026,
-      "release_date": "2026-08-19",
-      "poster": "https://image.tmdb.org/t/p/w200/4tTrW9dXCByS5wt2pXVWb58zNjz.jpg"
+      "title": "Little Fockers",
+      "year": 2010,
+      "release_date": "2010-12-21",
+      "poster": "https://image.tmdb.org/t/p/w200/90mwPRNMmX9RUGVgKMJMJNQnYX8.jpg"
     },
     {
       "imdb_id": "tt5691670",
@@ -517,12 +421,52 @@
       "poster": "https://image.tmdb.org/t/p/w200/cJ9aKlEgTLYtpYjNqin06YqJRUl.jpg"
     },
     {
+      "imdb_id": "tt39126701",
+      "type": "movie",
+      "title": "Holiday Ever After: A Disney World Wish Come True",
+      "year": 2026,
+      "release_date": "2026-11-28",
+      "poster": "https://image.tmdb.org/t/p/w200/vqcyrYS72RVy4AVATbaiOvwR8G1.jpg"
+    },
+    {
+      "imdb_id": "tt0085334",
+      "type": "movie",
+      "title": "A Christmas Story",
+      "year": 1983,
+      "release_date": "1983-11-18",
+      "poster": "https://image.tmdb.org/t/p/w200/34nSHYqmb7222tiqiuKqKJmZiQa.jpg"
+    },
+    {
+      "imdb_id": "tt39316936",
+      "type": "movie",
+      "title": "Clashing Through the Snow",
+      "year": 2026,
+      "release_date": "2026-11-11",
+      "poster": "https://image.tmdb.org/t/p/w200/95K1Y96ELBDL3M8kyTVb5wocCtX.jpg"
+    },
+    {
       "imdb_id": "tt0059026",
       "type": "movie",
       "title": "A Charlie Brown Christmas",
       "year": 1965,
       "release_date": "1965-12-09",
       "poster": "https://image.tmdb.org/t/p/w200/6fDmxNVFGSYlVR01zbYSZ4M0lU0.jpg"
+    },
+    {
+      "imdb_id": "tt0290002",
+      "type": "movie",
+      "title": "Meet the Fockers",
+      "year": 2004,
+      "release_date": "2004-12-22",
+      "poster": "https://image.tmdb.org/t/p/w200/59fXm6N2x7QSbvt6BaBxTNBXGL8.jpg"
+    },
+    {
+      "imdb_id": "tt1392214",
+      "type": "movie",
+      "title": "Prisoners",
+      "year": 2013,
+      "release_date": "2013-09-19",
+      "poster": "https://image.tmdb.org/t/p/w200/uhviyknTT5cEQXbn6vWIqfM4vGm.jpg"
     },
     {
       "imdb_id": "tt15239678",
@@ -533,20 +477,12 @@
       "poster": "https://image.tmdb.org/t/p/w200/6izwz7rsy95ARzTR3poZ8H6c5pp.jpg"
     },
     {
-      "imdb_id": "tt4062536",
+      "imdb_id": "tt0338348",
       "type": "movie",
-      "title": "Green Room",
-      "year": 2016,
-      "release_date": "2016-04-15",
-      "poster": "https://image.tmdb.org/t/p/w200/evZicaR7nXe4LiD9G6QYTorcJGO.jpg"
-    },
-    {
-      "imdb_id": "tt32358390",
-      "type": "movie",
-      "title": "The Cycle",
-      "year": 2026,
-      "release_date": "2026-09-24",
-      "poster": "https://image.tmdb.org/t/p/w200/n5gSNf55KWfDc9hqP4H1KCCSutE.jpg"
+      "title": "The Polar Express",
+      "year": 2004,
+      "release_date": "2004-11-10",
+      "poster": "https://image.tmdb.org/t/p/w200/eOoCzH0MqeGr2taUZO4SwG416PF.jpg"
     },
     {
       "imdb_id": "tt0096061",
@@ -557,12 +493,68 @@
       "poster": "https://image.tmdb.org/t/p/w200/uO0znfB2ZzTXA1IS7jkrjNbpkYK.jpg"
     },
     {
+      "imdb_id": "tt28650488",
+      "type": "movie",
+      "title": "The Super Mario Galaxy Movie",
+      "year": 2026,
+      "release_date": "2026-04-01",
+      "poster": "https://image.tmdb.org/t/p/w200/eJGWx219ZcEMVQJhAgMiqo8tYY.jpg"
+    },
+    {
+      "imdb_id": "tt0068359",
+      "type": "movie",
+      "title": "A Charlie Brown Thanksgiving",
+      "year": 1973,
+      "release_date": "1973-11-20",
+      "poster": "https://image.tmdb.org/t/p/w200/xmtGJz3uMqYmA6pEpZgDWMzbX2E.jpg"
+    },
+    {
+      "imdb_id": "tt0087363",
+      "type": "movie",
+      "title": "Gremlins",
+      "year": 1984,
+      "release_date": "1984-06-08",
+      "poster": "https://image.tmdb.org/t/p/w200/6m0F7fsXjQvUbCZrPWcJNrjvIui.jpg"
+    },
+    {
+      "imdb_id": "tt0482571",
+      "type": "movie",
+      "title": "The Prestige",
+      "year": 2006,
+      "release_date": "2006-10-19",
+      "poster": "https://image.tmdb.org/t/p/w200/Ag2B2KHKQPukjH7WutmgnnSNurZ.jpg"
+    },
+    {
+      "imdb_id": "tt32565993",
+      "type": "movie",
+      "title": "The Sheep Detectives",
+      "year": 2026,
+      "release_date": "2026-04-30",
+      "poster": "https://image.tmdb.org/t/p/w200/iKy5460GdsoknM8ppmGlJbKxAKa.jpg"
+    },
+    {
       "imdb_id": "tt0217505",
       "type": "movie",
       "title": "Gangs of New York",
       "year": 2002,
       "release_date": "2002-12-14",
       "poster": "https://image.tmdb.org/t/p/w200/lemqKtcCuAano5aqrzxYiKC8kkn.jpg"
+    },
+    {
+      "imdb_id": "tt0039628",
+      "type": "movie",
+      "title": "Miracle on 34th Street",
+      "year": 1947,
+      "release_date": "1947-06-04",
+      "poster": "https://image.tmdb.org/t/p/w200/vehuIm3y6BeMI7mYjxzaA1H8M0k.jpg"
+    },
+    {
+      "imdb_id": "tt3605418",
+      "type": "movie",
+      "title": "Knock Knock",
+      "year": 2015,
+      "release_date": "2015-06-26",
+      "poster": "https://image.tmdb.org/t/p/w200/cUC4rUb1Cs2KMaZ6RD4uYUEEwls.jpg"
     },
     {
       "imdb_id": "tt0356680",
@@ -573,12 +565,84 @@
       "poster": "https://image.tmdb.org/t/p/w200/nlqw53HmTP7o3b2NDttYNOtsK4V.jpg"
     },
     {
-      "imdb_id": "tt0120737",
+      "imdb_id": "tt32358390",
       "type": "movie",
-      "title": "The Lord of the Rings: The Fellowship of the Ring",
+      "title": "The Cycle",
+      "year": 2026,
+      "release_date": "2026-09-24",
+      "poster": "https://image.tmdb.org/t/p/w200/n5gSNf55KWfDc9hqP4H1KCCSutE.jpg"
+    },
+    {
+      "imdb_id": "tt34379051",
+      "type": "movie",
+      "title": "By Any Means",
+      "year": 2026,
+      "release_date": "2026-09-02",
+      "poster": "https://image.tmdb.org/t/p/w200/85CvGoeXAcSSWy6So2DRD8ItJAN.jpg"
+    },
+    {
+      "imdb_id": "tt0058777",
+      "type": "movie",
+      "title": "Zulu",
+      "year": 1964,
+      "release_date": "1964-01-22",
+      "poster": "https://image.tmdb.org/t/p/w200/9V7tl1kIb67ZPRRNlUdy3JvqEiA.jpg"
+    },
+    {
+      "imdb_id": "tt0241527",
+      "type": "movie",
+      "title": "Harry Potter and the Philosopher's Stone",
       "year": 2001,
-      "release_date": "2001-12-18",
-      "poster": "https://image.tmdb.org/t/p/w200/6oom5QYQ2yQTMJIbnvbkBL9cHo6.jpg"
+      "release_date": "2001-11-16",
+      "poster": "https://image.tmdb.org/t/p/w200/wuMc08IPKEatf9rnMNXvIDxqP4W.jpg"
+    },
+    {
+      "imdb_id": "tt36456563",
+      "type": "movie",
+      "title": "Magellan",
+      "year": 2025,
+      "release_date": "2025-09-10",
+      "poster": "https://image.tmdb.org/t/p/w200/pmFeUueU7BWLVnHrYI1FD7VnxtH.jpg"
+    },
+    {
+      "imdb_id": "tt27681354",
+      "type": "movie",
+      "title": "In the Grey",
+      "year": 2026,
+      "release_date": "2026-05-13",
+      "poster": "https://image.tmdb.org/t/p/w200/dQgIcW6Th08kMRf2HBoYWoFE6OD.jpg"
+    },
+    {
+      "imdb_id": "tt0116705",
+      "type": "movie",
+      "title": "Jingle All the Way",
+      "year": 1996,
+      "release_date": "1996-11-21",
+      "poster": "https://image.tmdb.org/t/p/w200/vhdLrQ3P2JxlxsTREUsr2nbtnjS.jpg"
+    },
+    {
+      "imdb_id": "tt0064349",
+      "type": "movie",
+      "title": "Frosty the Snowman",
+      "year": 1969,
+      "release_date": "1969-12-07",
+      "poster": "https://image.tmdb.org/t/p/w200/gw7ie4W3iW8nefnZ4kuw8dgYNM2.jpg"
+    },
+    {
+      "imdb_id": "tt4062536",
+      "type": "movie",
+      "title": "Green Room",
+      "year": 2016,
+      "release_date": "2016-04-15",
+      "poster": "https://image.tmdb.org/t/p/w200/evZicaR7nXe4LiD9G6QYTorcJGO.jpg"
+    },
+    {
+      "imdb_id": "tt33071426",
+      "type": "movie",
+      "title": "The Drama",
+      "year": 2026,
+      "release_date": "2026-04-01",
+      "poster": "https://image.tmdb.org/t/p/w200/rnIOUhzwJDfgQakx8EjoNyItKgs.jpg"
     },
     {
       "imdb_id": "tt11378946",
@@ -589,12 +653,60 @@
       "poster": "https://image.tmdb.org/t/p/w200/dueFqKLvjftnELZaGYwY7xinfaI.jpg"
     },
     {
-      "imdb_id": "tt0241527",
+      "imdb_id": "tt32393988",
       "type": "movie",
-      "title": "Harry Potter and the Philosopher's Stone",
+      "title": "Insidious: Out of the Further",
+      "year": 2026,
+      "release_date": "2026-08-19",
+      "poster": "https://image.tmdb.org/t/p/w200/4tTrW9dXCByS5wt2pXVWb58zNjz.jpg"
+    },
+    {
+      "imdb_id": "tt36983905",
+      "type": "movie",
+      "title": "The Uprising",
+      "year": 2026,
+      "release_date": "2026-09-10",
+      "poster": "https://image.tmdb.org/t/p/w200/7TUl15TOsIvndKlgMWTtLgtEzZP.jpg"
+    },
+    {
+      "imdb_id": "tt3799694",
+      "type": "movie",
+      "title": "The Nice Guys",
+      "year": 2016,
+      "release_date": "2016-05-15",
+      "poster": "https://image.tmdb.org/t/p/w200/clq4So9spa9cXk3MZy2iMdqkxP2.jpg"
+    },
+    {
+      "imdb_id": "tt0111070",
+      "type": "movie",
+      "title": "The Santa Clause",
+      "year": 1994,
+      "release_date": "1994-11-11",
+      "poster": "https://image.tmdb.org/t/p/w200/hvV2rI60qOYELT7tHHLpxtafnBZ.jpg"
+    },
+    {
+      "imdb_id": "tt27543632",
+      "type": "movie",
+      "title": "The Housemaid",
+      "year": 2025,
+      "release_date": "2025-12-18",
+      "poster": "https://image.tmdb.org/t/p/w200/cWsBscZzwu5brg9YjNkGewRUvJX.jpg"
+    },
+    {
+      "imdb_id": "tt0120737",
+      "type": "movie",
+      "title": "The Lord of the Rings: The Fellowship of the Ring",
       "year": 2001,
-      "release_date": "2001-11-16",
-      "poster": "https://image.tmdb.org/t/p/w200/wuMc08IPKEatf9rnMNXvIDxqP4W.jpg"
+      "release_date": "2001-12-18",
+      "poster": "https://image.tmdb.org/t/p/w200/6oom5QYQ2yQTMJIbnvbkBL9cHo6.jpg"
+    },
+    {
+      "imdb_id": "tt0091167",
+      "type": "movie",
+      "title": "Hannah and Her Sisters",
+      "year": 1986,
+      "release_date": "1986-02-07",
+      "poster": "https://image.tmdb.org/t/p/w200/gARgIRb2QFRFVrsziwWE389u1pK.jpg"
     },
     {
       "imdb_id": "tt33365126",
@@ -613,108 +725,12 @@
       "poster": "https://image.tmdb.org/t/p/w200/rWcfOdY7TU6lTdazWj0ebDZnAfO.jpg"
     },
     {
-      "imdb_id": "tt3605418",
+      "imdb_id": "tt32252801",
       "type": "movie",
-      "title": "Knock Knock",
-      "year": 2015,
-      "release_date": "2015-06-26",
-      "poster": "https://image.tmdb.org/t/p/w200/cUC4rUb1Cs2KMaZ6RD4uYUEEwls.jpg"
-    },
-    {
-      "imdb_id": "tt36983905",
-      "type": "movie",
-      "title": "The Uprising",
+      "title": "Blue Heron",
       "year": 2026,
-      "release_date": "2026-09-10",
-      "poster": "https://image.tmdb.org/t/p/w200/7TUl15TOsIvndKlgMWTtLgtEzZP.jpg"
-    },
-    {
-      "imdb_id": "tt0064349",
-      "type": "movie",
-      "title": "Frosty the Snowman",
-      "year": 1969,
-      "release_date": "1969-12-07",
-      "poster": "https://image.tmdb.org/t/p/w200/gw7ie4W3iW8nefnZ4kuw8dgYNM2.jpg"
-    },
-    {
-      "imdb_id": "tt3799694",
-      "type": "movie",
-      "title": "The Nice Guys",
-      "year": 2016,
-      "release_date": "2016-05-15",
-      "poster": "https://image.tmdb.org/t/p/w200/clq4So9spa9cXk3MZy2iMdqkxP2.jpg"
-    },
-    {
-      "imdb_id": "tt27681354",
-      "type": "movie",
-      "title": "In the Grey",
-      "year": 2026,
-      "release_date": "2026-05-13",
-      "poster": "https://image.tmdb.org/t/p/w200/dQgIcW6Th08kMRf2HBoYWoFE6OD.jpg"
-    },
-    {
-      "imdb_id": "tt0077838",
-      "type": "movie",
-      "title": "The Last Waltz",
-      "year": 1978,
-      "release_date": "1978-04-26",
-      "poster": "https://image.tmdb.org/t/p/w200/2K7CFH0AIHnGrA4yQjPCoIB5CmQ.jpg"
-    },
-    {
-      "imdb_id": "tt33071426",
-      "type": "movie",
-      "title": "The Drama",
-      "year": 2026,
-      "release_date": "2026-04-01",
-      "poster": "https://image.tmdb.org/t/p/w200/rnIOUhzwJDfgQakx8EjoNyItKgs.jpg"
-    },
-    {
-      "imdb_id": "tt0482571",
-      "type": "movie",
-      "title": "The Prestige",
-      "year": 2006,
-      "release_date": "2006-10-19",
-      "poster": "https://image.tmdb.org/t/p/w200/Ag2B2KHKQPukjH7WutmgnnSNurZ.jpg"
-    },
-    {
-      "imdb_id": "tt27543632",
-      "type": "movie",
-      "title": "The Housemaid",
-      "year": 2025,
-      "release_date": "2025-12-18",
-      "poster": "https://image.tmdb.org/t/p/w200/cWsBscZzwu5brg9YjNkGewRUvJX.jpg"
-    },
-    {
-      "imdb_id": "tt0116705",
-      "type": "movie",
-      "title": "Jingle All the Way",
-      "year": 1996,
-      "release_date": "1996-11-21",
-      "poster": "https://image.tmdb.org/t/p/w200/vhdLrQ3P2JxlxsTREUsr2nbtnjS.jpg"
-    },
-    {
-      "imdb_id": "tt0111070",
-      "type": "movie",
-      "title": "The Santa Clause",
-      "year": 1994,
-      "release_date": "1994-11-11",
-      "poster": "https://image.tmdb.org/t/p/w200/hvV2rI60qOYELT7tHHLpxtafnBZ.jpg"
-    },
-    {
-      "imdb_id": "tt0133093",
-      "type": "movie",
-      "title": "The Matrix",
-      "year": 1999,
-      "release_date": "1999-03-31",
-      "poster": "https://image.tmdb.org/t/p/w200/dXNAPwY7VrqMAo51EKhhCJfaGb5.jpg"
-    },
-    {
-      "imdb_id": "tt6611324",
-      "type": "movie",
-      "title": "Guarding Stars",
-      "year": 2026,
-      "release_date": "2026-11-18",
-      "poster": "https://image.tmdb.org/t/p/w200/5bsXFYXOlbzHBpl9mPaxmOPIQJ9.jpg"
+      "release_date": "2026-03-21",
+      "poster": "https://image.tmdb.org/t/p/w200/4hfMbVbYc2gsMnSE1K8Oc9LQH4j.jpg"
     },
     {
       "imdb_id": "tt0369436",
@@ -725,12 +741,12 @@
       "poster": "https://image.tmdb.org/t/p/w200/zixj44TC7rwzpxtJAG5OzFJnEqe.jpg"
     },
     {
-      "imdb_id": "tt14948432",
+      "imdb_id": "tt0133093",
       "type": "movie",
-      "title": "Red One",
-      "year": 2024,
-      "release_date": "2024-10-31",
-      "poster": "https://image.tmdb.org/t/p/w200/cdqLnri3NEGcmfnqwk2TSIYtddg.jpg"
+      "title": "The Matrix",
+      "year": 1999,
+      "release_date": "1999-03-31",
+      "poster": "https://image.tmdb.org/t/p/w200/dXNAPwY7VrqMAo51EKhhCJfaGb5.jpg"
     },
     {
       "imdb_id": "tt0108186",
@@ -741,12 +757,20 @@
       "poster": "https://image.tmdb.org/t/p/w200/gj4afHL9bMQ18opZzMp77tlPkAq.jpg"
     },
     {
-      "imdb_id": "tt35672862",
+      "imdb_id": "tt1448754",
       "type": "movie",
-      "title": "Hokum",
-      "year": 2026,
-      "release_date": "2026-04-29",
-      "poster": "https://image.tmdb.org/t/p/w200/x6rHcQFiYcczLQPrmxXPAicm54E.jpg"
+      "title": "Thanksgiving",
+      "year": 2023,
+      "release_date": "2023-11-16",
+      "poster": "https://image.tmdb.org/t/p/w200/f5f3TEVst1nHHyqgn7Z3tlwnBIH.jpg"
+    },
+    {
+      "imdb_id": "tt14948432",
+      "type": "movie",
+      "title": "Red One",
+      "year": 2024,
+      "release_date": "2024-10-31",
+      "poster": "https://image.tmdb.org/t/p/w200/cdqLnri3NEGcmfnqwk2TSIYtddg.jpg"
     },
     {
       "imdb_id": "tt7734244",
@@ -757,212 +781,12 @@
       "poster": "https://image.tmdb.org/t/p/w200/udXvLxC5gAqN8SinemyFBEcHpTf.jpg"
     },
     {
-      "imdb_id": "tt36834010",
+      "imdb_id": "tt6611324",
       "type": "movie",
-      "title": "Gail Daughtry and the Celebrity Sex Pass",
+      "title": "Guarding Stars",
       "year": 2026,
-      "release_date": "2026-07-09",
-      "poster": "https://image.tmdb.org/t/p/w200/98T4bnMjJs71WOVZoeY8edZhfgZ.jpg"
-    },
-    {
-      "imdb_id": "tt2543164",
-      "type": "movie",
-      "title": "Arrival",
-      "year": 2016,
-      "release_date": "2016-11-10",
-      "poster": "https://image.tmdb.org/t/p/w200/pEzNVQfdzYDzVK0XqxERIw2x2se.jpg"
-    },
-    {
-      "imdb_id": "tt0091167",
-      "type": "movie",
-      "title": "Hannah and Her Sisters",
-      "year": 1986,
-      "release_date": "1986-02-07",
-      "poster": "https://image.tmdb.org/t/p/w200/gARgIRb2QFRFVrsziwWE389u1pK.jpg"
-    },
-    {
-      "imdb_id": "tt5618318",
-      "type": "movie",
-      "title": "Fiddlin'",
-      "year": 2019,
-      "release_date": "2019-10-18",
-      "poster": "https://image.tmdb.org/t/p/w200/xgUjmcK0UKq9ObUxBYJzqqoda76.jpg"
-    },
-    {
-      "imdb_id": "tt29355505",
-      "type": "movie",
-      "title": "Toy Story 5",
-      "year": 2026,
-      "release_date": "2026-06-17",
-      "poster": "https://image.tmdb.org/t/p/w200/sfQtVlIHljToOwYjhe21KPGzZWK.jpg"
-    },
-    {
-      "imdb_id": "tt0128853",
-      "type": "movie",
-      "title": "You've Got Mail",
-      "year": 1998,
-      "release_date": "1998-12-18",
-      "poster": "https://image.tmdb.org/t/p/w200/rJLUSpmdxSMqqEsyzeCni3vy1ca.jpg"
-    },
-    {
-      "imdb_id": "tt0307987",
-      "type": "movie",
-      "title": "Bad Santa",
-      "year": 2003,
-      "release_date": "2003-11-26",
-      "poster": "https://image.tmdb.org/t/p/w200/rfClLIyeHqpMofmrPY8DaLe4z9x.jpg"
-    },
-    {
-      "imdb_id": "tt39143902",
-      "type": "movie",
-      "title": "Leviticus",
-      "year": 2026,
-      "release_date": "2026-06-17",
-      "poster": "https://image.tmdb.org/t/p/w200/gnAsZvBygplNpp8PtjoTEYv3VPB.jpg"
-    },
-    {
-      "imdb_id": "tt1951265",
-      "type": "movie",
-      "title": "The Hunger Games: Mockingjay - Part 1",
-      "year": 2014,
-      "release_date": "2014-11-19",
-      "poster": "https://image.tmdb.org/t/p/w200/4FAA18ZIja70d1Tu5hr5cj2q1sB.jpg"
-    },
-    {
-      "imdb_id": "tt1430607",
-      "type": "movie",
-      "title": "Arthur Christmas",
-      "year": 2011,
-      "release_date": "2011-11-10",
-      "poster": "https://image.tmdb.org/t/p/w200/yF7SNheAGWavNnjbAronedwjC1N.jpg"
-    },
-    {
-      "imdb_id": "tt35222590",
-      "type": "movie",
-      "title": "Exit 8",
-      "year": 2025,
-      "release_date": "2025-08-03",
-      "poster": "https://image.tmdb.org/t/p/w200/nQXYTvm6AY4WmtcPskroqC7Skh.jpg"
-    },
-    {
-      "imdb_id": "tt0104431",
-      "type": "movie",
-      "title": "Home Alone 2: Lost in New York",
-      "year": 1992,
-      "release_date": "1992-11-15",
-      "poster": "https://image.tmdb.org/t/p/w200/uuitWHpJwxD1wruFl2nZHIb4UGN.jpg"
-    },
-    {
-      "imdb_id": "tt0118655",
-      "type": "movie",
-      "title": "Austin Powers: International Man of Mystery",
-      "year": 1997,
-      "release_date": "1997-05-02",
-      "poster": "https://image.tmdb.org/t/p/w200/5uD4dxNX8JKFjWKYMHyOsqhi5pN.jpg"
-    },
-    {
-      "imdb_id": "tt0058777",
-      "type": "movie",
-      "title": "Zulu",
-      "year": 1964,
-      "release_date": "1964-01-22",
-      "poster": "https://image.tmdb.org/t/p/w200/9V7tl1kIb67ZPRRNlUdy3JvqEiA.jpg"
-    },
-    {
-      "imdb_id": "tt0381061",
-      "type": "movie",
-      "title": "Casino Royale",
-      "year": 2006,
-      "release_date": "2006-11-14",
-      "poster": "https://image.tmdb.org/t/p/w200/lMrxYKKhd4lqRzwUHAy5gcx9PSO.jpg"
-    },
-    {
-      "imdb_id": "tt37267166",
-      "type": "movie",
-      "title": "The Hunchback, Soul of Paris",
-      "year": 2026,
-      "release_date": "2026-11-27",
-      "poster": "https://image.tmdb.org/t/p/w200/ohAHJlZqmvoRBrJ3Cnfx66GSlZp.jpg"
-    },
-    {
-      "imdb_id": "tt12818328",
-      "type": "movie",
-      "title": "Hundreds of Beavers",
-      "year": 2024,
-      "release_date": "2024-01-26",
-      "poster": "https://image.tmdb.org/t/p/w200/jBg64OA2QEWL0zaOFMoAGipeGjJ.jpg"
-    },
-    {
-      "imdb_id": "tt3850590",
-      "type": "movie",
-      "title": "Krampus",
-      "year": 2015,
-      "release_date": "2015-11-26",
-      "poster": "https://image.tmdb.org/t/p/w200/sAolMRD9rFSTU7tssfFuLEJJa7w.jpg"
-    },
-    {
-      "imdb_id": "tt14413964",
-      "type": "movie",
-      "title": "Steps",
-      "year": 2026,
-      "release_date": "2026-11-20",
-      "poster": "https://image.tmdb.org/t/p/w200/jtfCcWZ3ZyKdgi0u7JVOxEOSSJP.jpg"
-    },
-    {
-      "imdb_id": "tt1621039",
-      "type": "movie",
-      "title": "Free Birds",
-      "year": 2013,
-      "release_date": "2013-10-30",
-      "poster": "https://image.tmdb.org/t/p/w200/gnSU2wUBq2gTkBEkxY8C1d1fXAQ.jpg"
-    },
-    {
-      "imdb_id": "tt0114924",
-      "type": "movie",
-      "title": "While You Were Sleeping",
-      "year": 1995,
-      "release_date": "1995-04-21",
-      "poster": "https://image.tmdb.org/t/p/w200/qNGO3ETcNwlWqK2kNRpbJSJRlos.jpg"
-    },
-    {
-      "imdb_id": "tt15398776",
-      "type": "movie",
-      "title": "Oppenheimer",
-      "year": 2023,
-      "release_date": "2023-07-19",
-      "poster": "https://image.tmdb.org/t/p/w200/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg"
-    },
-    {
-      "imdb_id": "tt0072424",
-      "type": "movie",
-      "title": "The Year Without a Santa Claus",
-      "year": 1974,
-      "release_date": "1974-12-10",
-      "poster": "https://image.tmdb.org/t/p/w200/gc5vz1sZXk1DilIzkQLZ2ujuiWQ.jpg"
-    },
-    {
-      "imdb_id": "tt32252801",
-      "type": "movie",
-      "title": "Blue Heron",
-      "year": 2026,
-      "release_date": "2026-03-21",
-      "poster": "https://image.tmdb.org/t/p/w200/4hfMbVbYc2gsMnSE1K8Oc9LQH4j.jpg"
-    },
-    {
-      "imdb_id": "tt0218839",
-      "type": "movie",
-      "title": "Best in Show",
-      "year": 2000,
-      "release_date": "2000-09-29",
-      "poster": "https://image.tmdb.org/t/p/w200/qkYBCMN26SxkQww4gLxUXQm5vr4.jpg"
-    },
-    {
-      "imdb_id": "tt0113277",
-      "type": "movie",
-      "title": "Heat",
-      "year": 1995,
-      "release_date": "1995-12-15",
-      "poster": "https://image.tmdb.org/t/p/w200/umSVjVdbVwtx5ryCA2QXL44Durm.jpg"
+      "release_date": "2026-11-18",
+      "poster": "https://image.tmdb.org/t/p/w200/5bsXFYXOlbzHBpl9mPaxmOPIQJ9.jpg"
     },
     {
       "imdb_id": "tt0083806",
@@ -973,60 +797,52 @@
       "poster": "https://image.tmdb.org/t/p/w200/fwrqCTcu5rAkU2dL2YqG6jjrLPn.jpg"
     },
     {
-      "imdb_id": "tt8946378",
+      "imdb_id": "tt36834010",
       "type": "movie",
-      "title": "Knives Out",
-      "year": 2019,
-      "release_date": "2019-11-27",
-      "poster": "https://image.tmdb.org/t/p/w200/pThyQovXQrw2m0s9x82twj48Jq4.jpg"
-    },
-    {
-      "imdb_id": "tt8820258",
-      "type": "movie",
-      "title": "Super Troopers 3",
+      "title": "Gail Daughtry and the Celebrity Sex Pass",
       "year": 2026,
-      "release_date": "2026-08-06",
-      "poster": "https://image.tmdb.org/t/p/w200/VVU42nqsEmUtFpH1d9MHj5BIpF.jpg"
+      "release_date": "2026-07-09",
+      "poster": "https://image.tmdb.org/t/p/w200/98T4bnMjJs71WOVZoeY8edZhfgZ.jpg"
     },
     {
-      "imdb_id": "tt6262770",
+      "imdb_id": "tt1430607",
       "type": "movie",
-      "title": "Tenzing",
+      "title": "Arthur Christmas",
+      "year": 2011,
+      "release_date": "2011-11-10",
+      "poster": "https://image.tmdb.org/t/p/w200/yF7SNheAGWavNnjbAronedwjC1N.jpg"
+    },
+    {
+      "imdb_id": "tt2543164",
+      "type": "movie",
+      "title": "Arrival",
+      "year": 2016,
+      "release_date": "2016-11-10",
+      "poster": "https://image.tmdb.org/t/p/w200/pEzNVQfdzYDzVK0XqxERIw2x2se.jpg"
+    },
+    {
+      "imdb_id": "tt0307987",
+      "type": "movie",
+      "title": "Bad Santa",
+      "year": 2003,
+      "release_date": "2003-11-26",
+      "poster": "https://image.tmdb.org/t/p/w200/rfClLIyeHqpMofmrPY8DaLe4z9x.jpg"
+    },
+    {
+      "imdb_id": "tt34691287",
+      "type": "movie",
+      "title": "In a Holidaze",
       "year": 2026,
-      "release_date": "2026-10-09",
-      "poster": "https://image.tmdb.org/t/p/w200/eI0QW02PYqhnmIvLRdn9vrfVVP7.jpg"
+      "release_date": "2026-12-02",
+      "poster": "https://image.tmdb.org/t/p/w200/umvhsREOf98f4T6F1MIa6XlSJz6.jpg"
     },
     {
-      "imdb_id": "tt36456563",
+      "imdb_id": "tt35672862",
       "type": "movie",
-      "title": "Magellan",
-      "year": 2025,
-      "release_date": "2025-09-10",
-      "poster": "https://image.tmdb.org/t/p/w200/pmFeUueU7BWLVnHrYI1FD7VnxtH.jpg"
-    },
-    {
-      "imdb_id": "tt2347285",
-      "type": "movie",
-      "title": "The Best Christmas Pageant Ever",
-      "year": 2024,
-      "release_date": "2024-11-07",
-      "poster": "https://image.tmdb.org/t/p/w200/6XjvhydAlXbQodoWbIf77H0Dd9R.jpg"
-    },
-    {
-      "imdb_id": "tt0104257",
-      "type": "movie",
-      "title": "A Few Good Men",
-      "year": 1992,
-      "release_date": "1992-12-11",
-      "poster": "https://image.tmdb.org/t/p/w200/rLOk4z9zL1tTukIYV56P94aZXKk.jpg"
-    },
-    {
-      "imdb_id": "tt30144839",
-      "type": "movie",
-      "title": "One Battle After Another",
-      "year": 2025,
-      "release_date": "2025-09-23",
-      "poster": "https://image.tmdb.org/t/p/w200/lbBWwxBht4JFP5PsuJ5onpMqugW.jpg"
+      "title": "Hokum",
+      "year": 2026,
+      "release_date": "2026-04-29",
+      "poster": "https://image.tmdb.org/t/p/w200/idEGlREYvuCHaw7ZcWSzMO0KIc9.jpg"
     },
     {
       "imdb_id": "tt14124080",
@@ -1037,92 +853,140 @@
       "poster": "https://image.tmdb.org/t/p/w200/50rOFWgFUsCw3zfwSKXcdglh3Ji.jpg"
     },
     {
-      "imdb_id": "tt33311069",
+      "imdb_id": "tt0113321",
       "type": "movie",
-      "title": "The Furious",
+      "title": "Home for the Holidays",
+      "year": 1995,
+      "release_date": "1995-11-02",
+      "poster": "https://image.tmdb.org/t/p/w200/3zqlKdOttWyExzopVxglz50Vjxq.jpg"
+    },
+    {
+      "imdb_id": "tt0118655",
+      "type": "movie",
+      "title": "Austin Powers: International Man of Mystery",
+      "year": 1997,
+      "release_date": "1997-05-02",
+      "poster": "https://image.tmdb.org/t/p/w200/5uD4dxNX8JKFjWKYMHyOsqhi5pN.jpg"
+    },
+    {
+      "imdb_id": "tt29355505",
+      "type": "movie",
+      "title": "Toy Story 5",
       "year": 2026,
-      "release_date": "2026-06-10",
-      "poster": "https://image.tmdb.org/t/p/w200/ivQ1Z3lI1xWvAeGDHBw3CCYZDGJ.jpg"
+      "release_date": "2026-06-17",
+      "poster": "https://image.tmdb.org/t/p/w200/sfQtVlIHljToOwYjhe21KPGzZWK.jpg"
     },
     {
-      "imdb_id": "tt0107290",
+      "imdb_id": "tt0077838",
       "type": "movie",
-      "title": "Jurassic Park",
-      "year": 1993,
-      "release_date": "1993-06-11",
-      "poster": "https://image.tmdb.org/t/p/w200/d9mtMGQDLANKieb9PbD3yK7xxzo.jpg"
+      "title": "The Last Waltz",
+      "year": 1978,
+      "release_date": "1978-04-26",
+      "poster": "https://image.tmdb.org/t/p/w200/2K7CFH0AIHnGrA4yQjPCoIB5CmQ.jpg"
     },
     {
-      "imdb_id": "tt0068646",
+      "imdb_id": "tt3850590",
       "type": "movie",
-      "title": "The Godfather",
-      "year": 1972,
-      "release_date": "1972-03-14",
-      "poster": "https://image.tmdb.org/t/p/w200/3bhkrj58Vtu7enYsRolD1fZdja1.jpg"
+      "title": "Krampus",
+      "year": 2015,
+      "release_date": "2015-11-26",
+      "poster": "https://image.tmdb.org/t/p/w200/sAolMRD9rFSTU7tssfFuLEJJa7w.jpg"
     },
     {
-      "imdb_id": "tt0373469",
+      "imdb_id": "tt0104431",
       "type": "movie",
-      "title": "Kiss Kiss Bang Bang",
-      "year": 2005,
-      "release_date": "2005-09-14",
-      "poster": "https://image.tmdb.org/t/p/w200/aWfjIkpENFX6Uw82pET7EQ6jnrd.jpg"
+      "title": "Home Alone 2: Lost in New York",
+      "year": 1992,
+      "release_date": "1992-11-15",
+      "poster": "https://image.tmdb.org/t/p/w200/uuitWHpJwxD1wruFl2nZHIb4UGN.jpg"
     },
     {
-      "imdb_id": "tt9853500",
+      "imdb_id": "tt5618318",
       "type": "movie",
-      "title": "Bandit",
-      "year": 2022,
-      "release_date": "2022-09-23",
-      "poster": "https://image.tmdb.org/t/p/w200/yph9PAbmjYPvyvbeZvdYIhCZHEu.jpg"
+      "title": "Fiddlin'",
+      "year": 2019,
+      "release_date": "2019-10-18",
+      "poster": "https://image.tmdb.org/t/p/w200/xgUjmcK0UKq9ObUxBYJzqqoda76.jpg"
     },
     {
-      "imdb_id": "tt0258068",
+      "imdb_id": "tt0072424",
       "type": "movie",
-      "title": "The Quiet American",
-      "year": 2002,
-      "release_date": "2002-11-22",
-      "poster": "https://image.tmdb.org/t/p/w200/nLooNNrvzpf49G7HsB9siQT4036.jpg"
+      "title": "The Year Without a Santa Claus",
+      "year": 1974,
+      "release_date": "1974-12-10",
+      "poster": "https://image.tmdb.org/t/p/w200/gc5vz1sZXk1DilIzkQLZ2ujuiWQ.jpg"
     },
     {
-      "imdb_id": "tt32273171",
+      "imdb_id": "tt39143902",
       "type": "movie",
-      "title": "The Death of Robin Hood",
+      "title": "Leviticus",
       "year": 2026,
-      "release_date": "2026-06-18",
-      "poster": "https://image.tmdb.org/t/p/w200/13MmRwmG5NmaMfU8qNrtgGXisiD.jpg"
+      "release_date": "2026-06-17",
+      "poster": "https://image.tmdb.org/t/p/w200/gnAsZvBygplNpp8PtjoTEYv3VPB.jpg"
     },
     {
-      "imdb_id": "tt0063350",
+      "imdb_id": "tt0381061",
       "type": "movie",
-      "title": "Night of the Living Dead",
-      "year": 1968,
-      "release_date": "1968-10-04",
-      "poster": "https://image.tmdb.org/t/p/w200/cnVAhFo8S8tVQL91RKmK53ZoXUD.jpg"
+      "title": "Casino Royale",
+      "year": 2006,
+      "release_date": "2006-11-14",
+      "poster": "https://image.tmdb.org/t/p/w200/lMrxYKKhd4lqRzwUHAy5gcx9PSO.jpg"
     },
     {
-      "imdb_id": "tt1711525",
+      "imdb_id": "tt35222590",
       "type": "movie",
-      "title": "Office Christmas Party",
-      "year": 2016,
-      "release_date": "2016-11-25",
-      "poster": "https://image.tmdb.org/t/p/w200/7r3w3cPTbNEIr1imb8zXyeIJCJe.jpg"
+      "title": "Exit 8",
+      "year": 2025,
+      "release_date": "2025-08-03",
+      "poster": "https://image.tmdb.org/t/p/w200/nQXYTvm6AY4WmtcPskroqC7Skh.jpg"
     },
     {
-      "imdb_id": "tt17526714",
+      "imdb_id": "tt37267166",
       "type": "movie",
-      "title": "The Substance",
+      "title": "The Hunchback, Soul of Paris",
+      "year": 2026,
+      "release_date": "2026-11-27",
+      "poster": "https://image.tmdb.org/t/p/w200/taDA2WSoxxs3M4TicTX7XRZSzGP.jpg"
+    },
+    {
+      "imdb_id": "tt0113277",
+      "type": "movie",
+      "title": "Heat",
+      "year": 1995,
+      "release_date": "1995-12-15",
+      "poster": "https://image.tmdb.org/t/p/w200/umSVjVdbVwtx5ryCA2QXL44Durm.jpg"
+    },
+    {
+      "imdb_id": "tt1951265",
+      "type": "movie",
+      "title": "The Hunger Games: Mockingjay - Part 1",
+      "year": 2014,
+      "release_date": "2014-11-19",
+      "poster": "https://image.tmdb.org/t/p/w200/4FAA18ZIja70d1Tu5hr5cj2q1sB.jpg"
+    },
+    {
+      "imdb_id": "tt15398776",
+      "type": "movie",
+      "title": "Oppenheimer",
+      "year": 2023,
+      "release_date": "2023-07-19",
+      "poster": "https://image.tmdb.org/t/p/w200/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg"
+    },
+    {
+      "imdb_id": "tt1289406",
+      "type": "movie",
+      "title": "Harry Brown",
+      "year": 2009,
+      "release_date": "2009-11-11",
+      "poster": "https://image.tmdb.org/t/p/w200/lk9qVzvPHuL2vX9ixNut9n0KfYD.jpg"
+    },
+    {
+      "imdb_id": "tt12818328",
+      "type": "movie",
+      "title": "Hundreds of Beavers",
       "year": 2024,
-      "release_date": "2024-09-18",
-      "poster": "https://image.tmdb.org/t/p/w200/lqoMzCcZYEFK729d6qzt349fB4o.jpg"
-    },
-    {
-      "imdb_id": "tt2012616",
-      "type": "movie",
-      "title": "Motor City",
-      "year": 2026,
-      "release_date": "2026-07-23",
-      "poster": "https://image.tmdb.org/t/p/w200/ca1kEKtTgMeCPipkcneVSPzj0NC.jpg"
+      "release_date": "2024-01-26",
+      "poster": "https://image.tmdb.org/t/p/w200/jBg64OA2QEWL0zaOFMoAGipeGjJ.jpg"
     },
     {
       "imdb_id": "tt0212346",
@@ -1133,6 +997,102 @@
       "poster": "https://image.tmdb.org/t/p/w200/pat3vKaRlB70he4ghwTMydR4TvP.jpg"
     },
     {
+      "imdb_id": "tt33382323",
+      "type": "movie",
+      "title": "The Holy Boy",
+      "year": 2025,
+      "release_date": "2025-09-17",
+      "poster": "https://image.tmdb.org/t/p/w200/2jpKQ6xhcxaNXOUDeQpyHNUcWr1.jpg"
+    },
+    {
+      "imdb_id": "tt0258068",
+      "type": "movie",
+      "title": "The Quiet American",
+      "year": 2002,
+      "release_date": "2002-11-22",
+      "poster": "https://image.tmdb.org/t/p/w200/nLooNNrvzpf49G7HsB9siQT4036.jpg"
+    },
+    {
+      "imdb_id": "tt0104257",
+      "type": "movie",
+      "title": "A Few Good Men",
+      "year": 1992,
+      "release_date": "1992-12-11",
+      "poster": "https://image.tmdb.org/t/p/w200/rLOk4z9zL1tTukIYV56P94aZXKk.jpg"
+    },
+    {
+      "imdb_id": "tt0114924",
+      "type": "movie",
+      "title": "While You Were Sleeping",
+      "year": 1995,
+      "release_date": "1995-04-21",
+      "poster": "https://image.tmdb.org/t/p/w200/qNGO3ETcNwlWqK2kNRpbJSJRlos.jpg"
+    },
+    {
+      "imdb_id": "tt33311069",
+      "type": "movie",
+      "title": "The Furious",
+      "year": 2026,
+      "release_date": "2026-06-10",
+      "poster": "https://image.tmdb.org/t/p/w200/ivQ1Z3lI1xWvAeGDHBw3CCYZDGJ.jpg"
+    },
+    {
+      "imdb_id": "tt0128853",
+      "type": "movie",
+      "title": "You've Got Mail",
+      "year": 1998,
+      "release_date": "1998-12-18",
+      "poster": "https://image.tmdb.org/t/p/w200/rJLUSpmdxSMqqEsyzeCni3vy1ca.jpg"
+    },
+    {
+      "imdb_id": "tt2347285",
+      "type": "movie",
+      "title": "The Best Christmas Pageant Ever",
+      "year": 2024,
+      "release_date": "2024-11-07",
+      "poster": "https://image.tmdb.org/t/p/w200/6XjvhydAlXbQodoWbIf77H0Dd9R.jpg"
+    },
+    {
+      "imdb_id": "tt8820258",
+      "type": "movie",
+      "title": "Super Troopers 3",
+      "year": 2026,
+      "release_date": "2026-08-06",
+      "poster": "https://image.tmdb.org/t/p/w200/VVU42nqsEmUtFpH1d9MHj5BIpF.jpg"
+    },
+    {
+      "imdb_id": "tt32332915",
+      "type": "movie",
+      "title": "I Want Your Sex",
+      "year": 2026,
+      "release_date": "2026-07-29",
+      "poster": "https://image.tmdb.org/t/p/w200/pR7SIX3AwqdoD96OI44oLG98e7g.jpg"
+    },
+    {
+      "imdb_id": "tt0105017",
+      "type": "movie",
+      "title": "Noises Off...",
+      "year": 1992,
+      "release_date": "1992-03-20",
+      "poster": "https://image.tmdb.org/t/p/w200/rrRNSwC0sfQUs0g9MVmDaJdP4Pg.jpg"
+    },
+    {
+      "imdb_id": "tt0059742",
+      "type": "movie",
+      "title": "The Sound of Music",
+      "year": 1965,
+      "release_date": "1965-03-29",
+      "poster": "https://image.tmdb.org/t/p/w200/5qQTu2iGTiQ2UvyGp0beQAZ2rKx.jpg"
+    },
+    {
+      "imdb_id": "tt14413964",
+      "type": "movie",
+      "title": "Steps",
+      "year": 2026,
+      "release_date": "2026-11-20",
+      "poster": "https://image.tmdb.org/t/p/w200/jtfCcWZ3ZyKdgi0u7JVOxEOSSJP.jpg"
+    },
+    {
       "imdb_id": "tt3530002",
       "type": "movie",
       "title": "The Night Before",
@@ -1141,12 +1101,36 @@
       "poster": "https://image.tmdb.org/t/p/w200/rfeNBaiMBg0UQsBQFv1qsjTjZWn.jpg"
     },
     {
-      "imdb_id": "tt28014327",
+      "imdb_id": "tt0414387",
       "type": "movie",
-      "title": "Mayday",
-      "year": 2026,
-      "release_date": "2026-09-03",
-      "poster": "https://image.tmdb.org/t/p/w200/hVXjX1jLZ1ljFSNGXpjJfbTUOa7.jpg"
+      "title": "Pride & Prejudice",
+      "year": 2005,
+      "release_date": "2005-09-16",
+      "poster": "https://image.tmdb.org/t/p/w200/o8UhmEbWPHmTUxP0lMuCoqNkbB3.jpg"
+    },
+    {
+      "imdb_id": "tt1711525",
+      "type": "movie",
+      "title": "Office Christmas Party",
+      "year": 2016,
+      "release_date": "2016-11-25",
+      "poster": "https://image.tmdb.org/t/p/w200/7r3w3cPTbNEIr1imb8zXyeIJCJe.jpg"
+    },
+    {
+      "imdb_id": "tt0373469",
+      "type": "movie",
+      "title": "Kiss Kiss Bang Bang",
+      "year": 2005,
+      "release_date": "2005-09-14",
+      "poster": "https://image.tmdb.org/t/p/w200/aWfjIkpENFX6Uw82pET7EQ6jnrd.jpg"
+    },
+    {
+      "imdb_id": "tt30144839",
+      "type": "movie",
+      "title": "One Battle After Another",
+      "year": 2025,
+      "release_date": "2025-09-23",
+      "poster": "https://image.tmdb.org/t/p/w200/lbBWwxBht4JFP5PsuJ5onpMqugW.jpg"
     },
     {
       "imdb_id": "tt0146838",
@@ -1157,36 +1141,20 @@
       "poster": "https://image.tmdb.org/t/p/w200/bysZeUvSPZPJnku4qkHF34CdgMG.jpg"
     },
     {
-      "imdb_id": "tt0086465",
+      "imdb_id": "tt0086066",
       "type": "movie",
-      "title": "Trading Places",
+      "title": "The Outsiders",
       "year": 1983,
-      "release_date": "1983-06-07",
-      "poster": "https://image.tmdb.org/t/p/w200/8mBuLCOcpWnmYtZc4aqtvDXslv6.jpg"
+      "release_date": "1983-03-25",
+      "poster": "https://image.tmdb.org/t/p/w200/fWoauna09D6J1HsFwSlj32L2pOd.jpg"
     },
     {
-      "imdb_id": "tt32890033",
+      "imdb_id": "tt6262770",
       "type": "movie",
-      "title": "Minions & Monsters",
+      "title": "Tenzing",
       "year": 2026,
-      "release_date": "2026-06-24",
-      "poster": "https://image.tmdb.org/t/p/w200/4LwvU9SZc8QQzW1X1FAPhNbXnEU.jpg"
-    },
-    {
-      "imdb_id": "tt0361748",
-      "type": "movie",
-      "title": "Inglourious Basterds",
-      "year": 2009,
-      "release_date": "2009-08-02",
-      "poster": "https://image.tmdb.org/t/p/w200/aupnPtagH9JVBuMrGEanf4iqXEQ.jpg"
-    },
-    {
-      "imdb_id": "tt0093779",
-      "type": "movie",
-      "title": "The Princess Bride",
-      "year": 1987,
-      "release_date": "1987-09-25",
-      "poster": "https://image.tmdb.org/t/p/w200/2FC9L9MrjBoGHYjYZjdWQdopVYb.jpg"
+      "release_date": "2026-10-09",
+      "poster": "https://image.tmdb.org/t/p/w200/eI0QW02PYqhnmIvLRdn9vrfVVP7.jpg"
     },
     {
       "imdb_id": "tt46076002",
@@ -1195,6 +1163,46 @@
       "year": 2026,
       "release_date": "2026-11-14",
       "poster": "https://image.tmdb.org/t/p/w200/313RVYAdotWQQRuUSrZj9CIoEdk.jpg"
+    },
+    {
+      "imdb_id": "tt2012616",
+      "type": "movie",
+      "title": "Motor City",
+      "year": 2026,
+      "release_date": "2026-07-23",
+      "poster": "https://image.tmdb.org/t/p/w200/ca1kEKtTgMeCPipkcneVSPzj0NC.jpg"
+    },
+    {
+      "imdb_id": "tt0086465",
+      "type": "movie",
+      "title": "Trading Places",
+      "year": 1983,
+      "release_date": "1983-06-07",
+      "poster": "https://image.tmdb.org/t/p/w200/8mBuLCOcpWnmYtZc4aqtvDXslv6.jpg"
+    },
+    {
+      "imdb_id": "tt0216621",
+      "type": "movie",
+      "title": "A Christmas Carol",
+      "year": 1999,
+      "release_date": "1999-12-05",
+      "poster": "https://image.tmdb.org/t/p/w200/oi1NcVDXlFEsdpLp37BJmFbVlg9.jpg"
+    },
+    {
+      "imdb_id": "tt30825738",
+      "type": "movie",
+      "title": "The Mandalorian and Grogu",
+      "year": 2026,
+      "release_date": "2026-05-20",
+      "poster": "https://image.tmdb.org/t/p/w200/uwMKWjcNID0D9jjplsjkQS2OrB4.jpg"
+    },
+    {
+      "imdb_id": "tt36307021",
+      "type": "movie",
+      "title": "Hadestown: The Musical",
+      "year": 2026,
+      "release_date": "2026-07-23",
+      "poster": "https://image.tmdb.org/t/p/w200/iJNVygzkuOSCOdCPNI1nLSeF7sz.jpg"
     }
   ]
 }
