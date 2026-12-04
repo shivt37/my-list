@@ -530,9 +530,10 @@ export async function fetchRows(list, origin) {
   }
   if (listType === "ranking") {
     const parsed = parseMoctaleListLink(list.url);
-    const verdict = (parsed.params.path || "").match(/\/([a-z]+)$/)?.[1] || "perfection";
+    const verdictPath = parsed.path || "";
+    const verdict = verdictPath.match(/\/([a-z]+)$/)?.[1] || "perfection";
     const order = { perfection: "PERFECT", goforit: "POSITIVE", timepass: "NEUTRAL", skip: "NEGATIVE" }[verdict];
-    const isMonthly = parsed.params.path?.startsWith("/monthly-ranking");
+    const isMonthly = verdictPath.startsWith("/monthly-ranking");
     if (isMonthly) {
       const month = parsed.params.month && parsed.params.year ? `${parsed.params.month}-${parsed.params.year}` : parsed.params.month;
       return await proxyJson(`/api/activity/monthly-ranking?month=${month}&order_by=${order}`, origin);
