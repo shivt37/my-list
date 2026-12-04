@@ -15,7 +15,7 @@ async def main():
         log("MISSING secrets"); return 1
     log("creds present (user chars:", len(USER), "pass chars:", len(PASS), ")")
 
-    browser = await uc.start(headless=False, browser_args=[
+    browser = await uc.start(headless=False, no_sandbox=True, browser_args=[
         "--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu",
         "--window-position=0,0", "--window-size=1280,1024", "--lang=en-US"], lang="en-US")
     try:
