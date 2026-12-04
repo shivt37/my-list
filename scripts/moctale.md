@@ -124,10 +124,58 @@ on its own GitHub cron (`17 3 */25 * *`).
 | name | used by | meaning |
 |---|---|---|
 | `WORKER_ORIGIN` | all | worker base URL (proxy + config + runs) |
-| `MOCTALE_PROXY_KEY` | scrape | sent as `x-proxy-key`; the worker checks it against its own secret |
-| `TMDB_READ_ACCESS_TOKEN` | scrape | TMDB bearer for the resolver |
-| `MOCTALE_USER` / `MOCTALE_PASS` | login | moctale credentials (secrets, auto-masked) |
-| `ADMIN_PIN` | login | the worker PIN for `/moctale-login` |
+| `MOCTALE_PROXY_KEY` | scrape | shared secret; sent as `x-proxy-key` on every `/moctale-fetch` call. See "The proxy key" below. |
+| `TMDB_READ_ACCESS_TOKEN` | scrape | TMDB bearer for the id resolver |
+| `MOCTALE_USER` / `MOCTALE_PASS` | login | moctale credentials (GitHub secrets, auto-masked in logs) |
+| `ADMIN_PIN` | login | the worker PIN that gates `POST /moctale-login` |
+| `MOCTALE_SITEKEY` | login (optional) | defaults to `0x4AAAAAABs1A7NneihAh2wg` |
+
+### The proxy key (`MOCTALE_PROXY_KEY`) — what it is
+
+It is **not issued by anyone**. It is a **random shared secret you invent**, used so that a
+publicly reachable worker endpoint (`/moctale-fetch`, which reads moctale *with your session
+cookie*) cannot be called by strangers to burn or abuse your moctale account. Two copies must be
+**byte-identical**:
+
+1. **Worker side** — a Cloudflare Worker secret named `MOCTALE_PROXY_KEY`
+   (`wrangler versions secret put MOCTALE_PROXY_KEY --name my-list`), read as `env.MOCTALE_PROXY_KEY`.
+2. **CI side** — a GitHub Actions secret named `MOCTALE_PROXY_KEY`, sent by `moctale.mjs` as the
+   `x-proxy-key` request header.
+
+The endpoint **fails closed**: if the worker secret is unset, every request is `403 Forbidden`,
+whatever the caller sends.
+
+**Generate one** (any 32+ byte random hex string works):
+
+```bash
+node -e "console.log(require('crypto').randomBytes(24).toString('hex'))"
+```
+
+**Set both sides to the same value:**
+
+```bash
+# CI side
+printf '%s' "<the-same-key>" | gh secret set MOCTALE_PROXY_KEY
+# worker side (creates a new version carrying the secret)
+printf '%s' "<the-same-key>" | npx wrangler versions secret put MOCTALE_PROXY_KEY --name my-list
+npx wrangler versions deploy <version-id> --name my-list --yes
+```
+
+> Gotcha that cost real time: `wrangler deploy` **replaces** the live version and drops a secret
+> that was only supplied via `deploy --var`. The key must be a *stored secret* on the deployed
+> version (use `versions secret put` + `versions deploy`), not a one-off `--var`. Also a key set
+> from Windows Git Bash can carry a trailing newline/Carriage-return that makes the header differ;
+> generate with `node` and pipe with `printf '%s'` so neither side has a newline.
+
+### The worker edge challenge (why httpcloak)
+
+`moctale.mjs` calls the worker through **httpcloak**, not plain `fetch`. Reason: the worker's own
+`*.workers.dev` edge runs a Cloudflare managed challenge that blocks a datacenter (GitHub runner)
+IP on `fetch`, returning `403 "Just a moment…"` even when the key is correct and the worker code is
+fine. httpcloak impersonates a real Chrome TLS/HTTP2 fingerprint, so the challenge does not fire
+(verified: bare `fetch` → challenge; httpcloak → the real JSON). The worker then does its own
+browser-like fetch to moctale. If httpcloak ever fails to load, `proxyJson` falls back to plain
+`fetch` (which then has the challenge risk).
 
 ## Reading the log
 
@@ -139,3 +187,64 @@ on its own GitHub cron (`17 3 */25 * *`).
 ```
 `[held-out]` names rows that could not be proven; `[retry]` shows 429/5xx backoff.
 `[list] … returned no rows` / `>10% unresolvable` aborts and keeps the old file.
+
+## The two workflows
+
+| workflow | trigger | what it does |
+|---|---|---|
+| `moctale.yml` | Clock DO (daily) / manual | `scripts/moctale.mjs` — read lists through the worker, resolve ids, write `data/moctale_*.json`, POST run records. No browser, no Turnstile. |
+| `moctale-login.yml` | GitHub cron `17 3 */25 * *` / manual | `scripts/moctale-login.mjs` — starts the vendored solver headless under xvfb, logs in inside a real browser, pushes the fresh `auth_token` to the worker KV. |
+
+The scrape job never logs in and the login job never scrapes. They share only the token in KV.
+
+## The vendored solver (`scripts/moctale-solver/`)
+
+It is `sarperavci/CloudflareBypassForScraping` (MIT) copied into this repo with one local addition:
+a `POST /login` route (`cf_bypasser/core/login.py` + `login()/_job_login()` in `bypasser.py` +
+`LoginRequest/LoginResponse` in `models.py/routes.py`). Everything else is upstream. Vendoring
+means CI needs no clone, no fork, no second repo. `NOTICE.md` there records the upstream commit
+and the change; re-apply it if the copy is ever refreshed. Dependencies are **pinned** in
+`server_requirements.txt` because the newest FastAPI's telemetry module raises a `TypeError` with
+this uvicorn on Python 3.12.
+
+### Why login is inside a browser
+
+A Turnstile token cannot simply be POSTed: moctale's WAF rejects the login call from any
+non-browser client. The solver first mints a token from a widget-only page for moctale's origin
+(proven to pass on CI — `token len 730`), then runs the login `fetch` **from that same real page**
+via CDP `Runtime.evaluate`, so the request carries the browser's cookies, UA and TLS. Result on CI:
+`in-page login status: 200 | success: True` → a 40-char `auth_token` → pushed to KV.
+
+## End-to-end, verified 2026-12-04/05 on real GitHub Actions
+
+1. `moctale-login.yml` → solver token → in-page login `200` → KV has a fresh token.
+2. `moctale.yml` → httpcloak → `/moctale-fetch` (worker injects cookie, fetches moctale) →
+   `[moctale_lplcemng] success - 5 items` → `data/moctale_lplcemng.json` committed.
+3. Worker `/catalog/movie/moctale_lplcemng.json` → Stremio `metas` with real `tt` ids.
+
+## Troubleshooting
+
+| symptom | cause | fix |
+|---|---|---|
+| `proxy 403 … "Just a moment"` | worker edge CF challenge on a datacenter IP | ensure httpcloak is installed (`scripts/package.json`) — a plain `fetch` path will hit it |
+| `proxy 403 {"reason":"key"}` | `MOCTALE_PROXY_KEY` differs between worker and CI | set both sides to the same value (see proxy key) |
+| `proxy 409` | no token in KV | run `moctale-login.yml` |
+| login `500 … no auth cookie` | WAF rejected the login, or Turnstile not solved | check the solver is **headed under xvfb**; check pinned deps |
+| `login attempt 1 error: fetch failed` | solver still booting | harmless (attempt 2 retries); readiness now waits for a JSON answer |
+| `rail not found` | a rail name changed on moctale | update the dropdown list in `configure.js` + `MOCTALE_RAILS` |
+| `>10% rows unresolvable` | systemic id-resolution gap | list aborts, previous file kept; inspect `[held-out]` |
+
+## File map
+
+| file | role |
+|---|---|
+| `scripts/moctale.mjs` | fetch + schedule merge + id wiring + writer + CLI |
+| `scripts/moctale-ladder.mjs` | the id resolver (votes, gates, name matching) |
+| `scripts/moctale-login.mjs` | CI login: solver → in-page login → push token to worker |
+| `scripts/moctale-solver/` | vendored Turnstile solver + `/login` |
+| `scripts/moctale.md` | this document |
+| `src/config.js` | `moctale` config block, `parseMoctaleListLink`, id scheme |
+| `src/routes.js` | `handleMoctaleLogin`, `handleMoctaleFetch` (proxy), catalog serving, dispatch |
+| `src/status.js` / `src/configure.js` | status tab + the 6-section add-list dialog |
+| `.github/workflows/moctale.yml` | daily scrape |
+| `.github/workflows/moctale-login.yml` | ~25-day login refresh |
