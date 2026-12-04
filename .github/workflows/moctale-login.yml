@@ -48,9 +48,14 @@ jobs:
             cd scripts/moctale-solver
             python server.py --host 127.0.0.1 --port 8000 --browsers 1 > /tmp/solver.log 2>&1 &
             SOLVER_PID=$!
+            # Wait for FastAPI to actually ANSWER /login (not just accept TCP).
+            # A readiness probe that only checks the port races the app boot
+            # and makes the first login attempt fail with "fetch failed".
             for i in $(seq 1 60); do
-              CODE=$(curl -s -o /dev/null -w "%{http_code}" -X POST "http://127.0.0.1:8000/login" -H "content-type: application/json" -d "{}" || echo 000)
-              [ "$CODE" != "000" ] && [ "$CODE" != "404" ] && break
+              BODY=$(curl -s -X POST "http://127.0.0.1:8000/login" -H "content-type: application/json" -d "{}" 2>/dev/null || true)
+              echo "$BODY" | grep -q '"detail"' && break
+              # the app answers with {"detail": ...} for the empty body; a 404
+              # (route missing) or empty (still booting) keeps waiting
               sleep 2
             done
             cd "$GITHUB_WORKSPACE"

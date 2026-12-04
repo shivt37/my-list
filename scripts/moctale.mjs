@@ -64,7 +64,10 @@ export async function proxyJson(pathAndQuery, origin = WORKER_ORIGIN) {
       await sleep(wait);
       continue;
     }
-    if (!res.ok) throw new Error(`proxy ${res.status} for ${pathAndQuery}`);
+    if (!res.ok) {
+      let body = ""; try { body = (await res.text()).slice(0, 200); } catch {}
+      throw new Error(`proxy ${res.status} for ${pathAndQuery} :: ${body}`);
+    }
     return res.json();
   }
   throw new Error(`proxy failed for ${pathAndQuery}`);
