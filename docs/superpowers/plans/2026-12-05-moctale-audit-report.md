@@ -46,3 +46,30 @@ Noted for a later pass (cosmetic, not blocking): the empty-state "No Moctale lis
 the create-form vertical spacing are generous; mobile layout of the 6 section chips wraps but works.
 The status page now correctly serves the Moctale tab when `/status?page=moctale` is requested and
 the tab click reveals it.
+
+## UI audit (browser, desktop + mobile) — second pass
+
+A browser agent tested the deployed `/configure` at 1440x900 and 390x844. Fixes applied:
+
+| sev | bug | fix |
+|---|---|---|
+| HIGH | `.moct-create .field` inherited `flex: 1 1 200px`; in the column layout that became a **200px-tall field**, making the add form 779px tall with big dead bands. | scoped `.moct-create .field { flex: 0 0 auto; }`. |
+| HIGH | Configure's **Status button opened `?page=scraper`** — `openStatus()` had no moctale branch. | added the moctale arm. |
+| HIGH | Dialog closed on section switch / tab round-trip because my `moctCreateOpen` fix had landed in **renderScraper** instead of **renderMoctale**. | moved the flag into `renderMoctale`; reverted renderScraper. |
+| MEDIUM | Stale `moctCreateOpen` could auto-open the scraper form. | fixed by the revert above. |
+| LOW | `hideCreateMoct` no-op when the trigger button is absent (empty state). | hide the form unconditionally, guard each element. |
+
+Verified in the deployed HTML: `moctCreateOpen || !lists.length`, `.moct-create .field`, and the
+moctale status arm are all present.
+
+Still-open, cosmetic-only (not blocking, noted for a future polish pass): card checkboxes/number
+inputs lack id/name (a11y); mobile refresh/delete tap targets are 27px (below the 44px HIG
+suggestion); the empty-state spacing is generous though not broken.
+
+## Final test state
+
+- Unit: 39 moctale tests pass (config 10, fetch 6, ladder 15, schedule 5, configure 3), schedule
+  harness 19/19, clock 12/12, selftest 3/3.
+- Live: `Moctale Select 100` (discover `is_editor_choice=true`, maxItems 100) → **100 items, 0 held out**.
+- Security: token in KV only, no secrets in git; `/moctale-login` now PIN-gated; proxy key required;
+  403 no longer leaks internals.
