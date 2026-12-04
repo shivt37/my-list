@@ -35,7 +35,7 @@ async def main():
         async def tok_len():
             return await page.evaluate('(document.querySelector(\'input[name="cf-turnstile-response"]\')||{}).value?.length || 0') or 0
         tok = 0
-        for i in range(15):
+        for i in range(30):
             tok = await tok_len()
             if tok: break
             await page.sleep(2)
@@ -44,15 +44,17 @@ async def main():
             try:
                 import pyautogui
                 pyautogui.FAILSAFE = False
-                geo = await page.evaluate("""(function(){
+                geo_raw = await page.evaluate("""(function(){
                     const resp=document.querySelector('input[name="cf-turnstile-response"]');
                     let wrap=null;if(resp){let n=resp.parentElement;while(n&&!wrap){if(n.querySelector('iframe'))wrap=n;n=n.parentElement;}}
                     const b=wrap?wrap.getBoundingClientRect():null;
-                    return b?{x:b.x,y:b.y,w:b.width,h:b.height,sx:screenX,sy:screenY}:null;})()""")
+                    return b?{x:b.x,y:b.y,w:b.width,h:b.height,sx:screenX,sy:screenY}:null;})()""", return_by_value=True)
+                geo = getattr(geo_raw, "value", geo_raw)
+                log("geo:", json.dumps(geo)[:120] if geo else "null")
                 if geo:
-                    for _ in range(3):
+                    for _ in range(4):
                         pyautogui.moveTo(geo["sx"] + geo["x"] + 28, geo["sy"] + geo["y"] + geo["h"] / 2, duration=0.5)
-                        await page.sleep(0.3); pyautogui.click(); await page.sleep(4)
+                        await page.sleep(0.3); pyautogui.click(); await page.sleep(5)
                         tok = await tok_len()
                         if tok: break
             except Exception as e:
