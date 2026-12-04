@@ -23,18 +23,14 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install Chrome + Turnstile solver (pinned commit)
+      - name: Install Chrome + Xvfb + solver deps
         run: |
           wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
-          sudo apt-get install -y -qq ./google-chrome-stable_current_amd64.deb
+          sudo apt-get install -y -qq ./google-chrome-stable_current_amd64.deb xvfb
           google-chrome --version
-          # Clone the PINNED upstream solver, then apply our vendored /login
-          # patch (scripts/moctale-solver-patch) - no fork, no second repo.
-          git clone https://github.com/sarperavci/CloudflareBypassForScraping.git "$RUNNER_TEMP/cbfs"
-          git -C "$RUNNER_TEMP/cbfs" checkout dab3ffbc2198673ef331f6dba388cf6b75edd0a8
-          python "$GITHUB_WORKSPACE/scripts/moctale-solver-patch/apply.py" "$RUNNER_TEMP/cbfs"
-          ls "$RUNNER_TEMP/cbfs/cf_bypasser/core/login.py"
-          python -m pip install -q -r "$RUNNER_TEMP/cbfs/server_requirements.txt"
+          # The solver is vendored in scripts/moctale-solver with our /login
+          # route already applied.
+          python -m pip install -q -r scripts/moctale-solver/server_requirements.txt
           python -m pip install -q --force-reinstall "websocket-client>=1.7"
 
       - name: Start solver + log in + push token to worker
@@ -45,17 +41,21 @@ jobs:
           ADMIN_PIN: ${{ secrets.ADMIN_PIN }}
           MOCTALE_PROXY_KEY: ${{ secrets.MOCTALE_PROXY_KEY }}
           CF_BROWSER_PATH: /usr/bin/google-chrome
-          SOLVER_DIR: ${{ runner.temp }}/cbfs
         run: |
-          cd "$SOLVER_DIR"
-          python server.py --host 127.0.0.1 --port 8000 --browsers 1 --headless &
-          SOLVER_PID=$!
-          trap "kill $SOLVER_PID 2>/dev/null || true" EXIT
-          # wait for /login to exist + respond (a 400 on an empty body is fine)
-          for i in $(seq 1 60); do
-            CODE=$(curl -s -o /dev/null -w '%{http_code}' -X POST "http://127.0.0.1:8000/login" -H 'content-type: application/json' -d '{}' || echo 000)
-            [ "$CODE" != "000" ] && [ "$CODE" != "404" ] && break
-            sleep 2
-          done
-          cd "$GITHUB_WORKSPACE"
-          node scripts/moctale-login.mjs
+          # HEADED solver under a virtual display: headless Chrome cannot pass
+          # the Turnstile widget (proven: local headful logs in, headless 500s).
+          xvfb-run -a -s "-screen 0 1280x1024x24" bash -c '
+            cd scripts/moctale-solver
+            python server.py --host 127.0.0.1 --port 8000 --browsers 1 &
+            SOLVER_PID=$!
+            for i in $(seq 1 60); do
+              CODE=$(curl -s -o /dev/null -w "%{http_code}" -X POST "http://127.0.0.1:8000/login" -H "content-type: application/json" -d "{}" || echo 000)
+              [ "$CODE" != "000" ] && [ "$CODE" != "404" ] && break
+              sleep 2
+            done
+            cd "$GITHUB_WORKSPACE"
+            node scripts/moctale-login.mjs
+            RC=$?
+            kill $SOLVER_PID 2>/dev/null || true
+            exit $RC
+          '
