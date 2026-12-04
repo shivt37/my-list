@@ -143,3 +143,71 @@ def login_and_get_cookie(
 
     log("Auth cookie not found within timeout")
     return None
+
+
+def login_with_token(
+    tab: Any,
+    url: str,
+    token: str,
+    username: str,
+    password: str,
+    *,
+    auth_cookie: str = "auth_token",
+    log: Callable[[str], None] = print,
+    get_cookies: Optional[Callable[[], Dict[str, str]]] = None,
+) -> Optional[Dict[str, Any]]:
+    """Log in from inside the page with a pre-solved Turnstile token.
+
+    The Turnstile token is minted by inject_and_solve_turnstile (a
+    widget-only page for the target origin). Rather than POST it from a
+    separate HTTP client - which moctale's WAF rejects - run the login
+    fetch FROM the page, so the request carries the browser's own
+    cf_clearance cookie, UA, and TLS. That is a real browser request.
+    """
+    import json as _json
+    payload = _json.dumps({"username": username, "password": password, "captchaToken": token})
+    # Runtime.evaluate with awaitPromise resolves the fetch promise to a JSON
+    # string, which is far more reliable than the run_async_js callback path.
+    expr = (
+        "(async function(){try{var r=await fetch(" + _json.dumps(url) + ",{method:'POST',credentials:'include',"
+        "headers:{'Content-Type':'application/json','Accept':'application/json, text/plain, */*'},"
+        "body:" + _json.dumps(payload) + "});var t=await r.text();"
+        "return JSON.stringify({status:r.status,body:t});}catch(e){return JSON.stringify({status:-1,body:String(e)});}})()"
+    )
+    try:
+        raw = tab.run_cdp("Runtime.evaluate", expression=expr, awaitPromise=True, returnByValue=True)
+        val = raw.get("result", {}).get("value") if isinstance(raw, dict) else None
+        res = _json.loads(val) if val else {}
+    except Exception as e:
+        log(f"in-page fetch failed: {e}")
+        return None
+    status = res.get("status") if isinstance(res, dict) else None
+    body = (res.get("body") if isinstance(res, dict) else "") or ""
+    ok = status == 200 and '"success":true' in body.replace(" ", "")
+    log(f"in-page login status: {status} | success: {ok}")
+    if not ok:
+        log(f"in-page login body: {body[:120]}")
+        return None
+    jar = {}
+    try:
+        if get_cookies is not None:
+            jar = get_cookies() or {}
+    except Exception:
+        jar = {}
+    cookie = jar.get(auth_cookie)
+    if not cookie:
+        # fall back to the token echoed in the body message
+        try:
+            cookie = _json.loads(body).get("message")
+        except Exception:
+            cookie = None
+    if not cookie:
+        log("auth cookie not in jar or body")
+        return None
+    log(f"auth cookie obtained len {len(cookie)}")
+    ua = ""
+    try:
+        ua = tab.run_js("return navigator.userAgent")
+    except Exception:
+        pass
+    return {"cookie": cookie, "user_agent": ua}

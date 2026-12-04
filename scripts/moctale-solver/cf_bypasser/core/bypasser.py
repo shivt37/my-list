@@ -1,4 +1,5 @@
 import asyncio
+import os
 import logging
 from datetime import datetime
 from typing import Any, Dict, Optional, Tuple
@@ -360,11 +361,25 @@ class CFBypasser:
                 await self.relays.release(proxy)
 
     def _job_login(self, browser, url, username, password, user_selector, pass_selector, submit_selector, username_tab_text, auth_cookie, proxy_server):
+        # Proven path: mint the Turnstile token from a widget-only page for the
+        # target ORIGIN (this passes on CI - it is the method that got
+        # "token len=730" on GitHub Actions). Then submit the login fetch FROM
+        # that same page, so the request is a real browser request from the
+        # site's own origin (carries cf_clearance + UA + TLS) and the WAF
+        # accepts it. The earlier failure was POSTing the token from a
+        # separate HTTP client, not the token itself.
         with BrowserContextSession(browser, proxy_server) as session:
-            return login_mod.login_and_get_cookie(
-                session.tab, url, username, password,
-                user_selector=user_selector, pass_selector=pass_selector,
-                submit_selector=submit_selector, username_tab_text=username_tab_text,
+            sitekey = os.environ.get("MOCTALE_SITEKEY", "0x4AAAAAABs1A7NneihAh2wg")
+            result = turnstile.inject_and_solve_turnstile(
+                session.tab, url=url, sitekey=sitekey, action=None,
+                timeout=TURNSTILE_TIMEOUT_SECONDS, log=self.log_message,
+            )
+            if not result.success or not result.token:
+                self.log_message("Turnstile token not obtained for login")
+                return None
+            login_url = url.replace("/login", "") + "/api/auth/login/username"
+            return login_mod.login_with_token(
+                session.tab, login_url, result.token, username, password,
                 auth_cookie=auth_cookie, log=self.log_message,
                 get_cookies=session.get_cookies,
             )
