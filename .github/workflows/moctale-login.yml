@@ -1,0 +1,56 @@
+name: Moctale Login (refresh session)
+
+on:
+  # Free, headless CI login via the self-hosted Turnstile solver. The
+  # auth_token cookie lives ~30 days; this runs well before that. Every
+  # 25 days at 03:17 UTC (off the hour to avoid the fleet's :00 burst).
+  # The Clock DO does not drive this - it is an independent GitHub cron.
+  schedule:
+    - cron: "17 3 */25 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  login:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Chrome + Turnstile solver (pinned commit)
+        run: |
+          wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+          sudo apt-get install -y -qq ./google-chrome-stable_current_amd64.deb
+          google-chrome --version
+          # PINNED to a verified commit: an upstream push must not silently
+          # change the solver under us. Bump deliberately after re-testing.
+          git clone https://github.com/sarperavci/CloudflareBypassForScraping.git "$RUNNER_TEMP/cbfs"
+          git -C "$RUNNER_TEMP/cbfs" checkout dab3ffbc2198673ef331f6dba388cf6b75edd0a8
+          python -m pip install -q -r "$RUNNER_TEMP/cbfs/server_requirements.txt"
+          python -m pip install -q --force-reinstall "websocket-client>=1.7"
+
+      - name: Start solver + log in + push token to worker
+        env:
+          MOCTALE_USER: ${{ secrets.MOCTALE_USER }}
+          MOCTALE_PASS: ${{ secrets.MOCTALE_PASS }}
+          WORKER_ORIGIN: ${{ secrets.WORKER_ORIGIN }}
+          ADMIN_PIN: ${{ secrets.ADMIN_PIN }}
+          CF_BROWSER_PATH: /usr/bin/google-chrome
+          SOLVER_DIR: ${{ runner.temp }}/cbfs
+        run: |
+          cd "$SOLVER_DIR"
+          python server.py --host 127.0.0.1 --port 8000 --browsers 1 --headless &
+          SOLVER_PID=$!
+          trap "kill $SOLVER_PID 2>/dev/null || true" EXIT
+          for i in $(seq 1 45); do
+            curl -sf "http://127.0.0.1:8000/turnstile?url=https://www.moctale.in/login&sitekey=0x4AAAAAABs1A7NneihAh2wg" -o /dev/null && break
+            sleep 2
+          done
+          cd "$GITHUB_WORKSPACE"
+          node scripts/moctale-login.mjs
