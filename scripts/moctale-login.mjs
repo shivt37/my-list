@@ -60,6 +60,8 @@ async function login(token) {
   });
   let body = null;
   try { body = await res.json(); } catch {}
+  // Safe diagnostics: status + message ONLY (never the token/cookie).
+  say("  login http:", res.status, "| message:", (body && (body.message || body.error)) ? String(body.message || body.error).slice(0, 80) : "(none)", "| set-cookie:", res.headers.get("set-cookie") ? "yes" : "no");
   const setCookie = res.headers.get("set-cookie") || "";
   // The token is in body.message when success - never print `body`.
   const cookie = setCookie.includes("auth_token=")
