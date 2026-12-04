@@ -2,8 +2,18 @@
   "catalog_id": "mdb_scrape_bnjmojij",
   "name": "Latest Movie (Digital Releases)",
   "type": "movie",
-  "scraped_at": 1796299255886,
+  "scraped_at": 1796342482900,
   "items": [
+    {
+      "slug": "2ys9h-the-beloved",
+      "imdb_id": "tt33451014",
+      "title": "The Beloved",
+      "year": 2026,
+      "score": 7,
+      "poster_path": "whk02IOeEHz8KCYZGm3fF92zg0v.jpg",
+      "description": "Acclaimed film director Esteban Martínez is a legend both for his films and for his past marked by violence and excess. For his latest project, he offers his daughter Emilia a role under the pretext of helping her with her stalled acting career. Living together on set will foster a closeness they haven’t shared for years, but it will also reopen old wounds that never healed.",
+      "digital_release_date": "2026-12-04"
+    },
     {
       "slug": "3t3nq-la-bola-negra",
       "imdb_id": "tt35511966",
@@ -1039,7 +1049,7 @@
       "imdb_id": "tt47657999",
       "title": "Reporting Live",
       "year": 2026,
-      "score": 3,
+      "score": 4,
       "poster_path": "xVabS4lTi6IMscr2FOucxydE6ZD.jpg",
       "description": "A young reporter and her reluctant cameraman chase a story, only to get entangled in an illegal sand-mining racket run by a ruthless syndicate.",
       "digital_release_date": "2026-10-09"
@@ -1189,7 +1199,7 @@
       "imdb_id": "tt36282134",
       "title": "Mononoke the Movie: Chapter III - The Curse of the Serpent",
       "year": 2026,
-      "score": 8,
+      "score": 7,
       "poster_path": "nANxmUdcF2cyBNjBMeG1LaXnw0n.jpg",
       "description": "When tragedy strikes within the walls of the Ōoku, twisted human passions and festering grudges spawn the Medicine Seller's most fearsome opponent yet.",
       "digital_release_date": "2026-09-29"
@@ -1432,16 +1442,6 @@
       "score": 7,
       "poster_path": "xAdcsPCcW3I0bS4zUwDHWWZjSpd.jpg",
       "description": "Deep within the backwoods of rural Oklahoma, charismatic and musically gifted Amziah King herds a bluegrass-playing band of misfits while overseeing the premier honey-making operation in town. When Amziah’s estranged foster daughter unexpectedly returns, Amziah leaps at the possibility to renew connection and create a family business. But the honey game is ruthless, and Amziah’s rivals threaten to destroy everything he has built.",
-      "digital_release_date": "2026-09-15"
-    },
-    {
-      "slug": "3jo0c-the-last-kiss",
-      "imdb_id": "tt33253206",
-      "title": "The Last Kiss",
-      "year": 2026,
-      "score": 5,
-      "poster_path": "cLZ7iFZc25vluSIKt3XtdSTait4.jpg",
-      "description": "A young woman discovers she can foresee the death of anyone she kisses, and when a vision predicts her crush will die in a murder spree targeting her closest friends, she races to uncover the killer before more lives are lost.",
       "digital_release_date": "2026-09-15"
     }
   ]

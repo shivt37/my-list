@@ -2,8 +2,18 @@
   "catalog_id": "mdb_scrape_okdhdbfc",
   "name": "Latest Shows",
   "type": "series",
-  "scraped_at": 1796299300675,
+  "scraped_at": 1796342527301,
   "items": [
+    {
+      "slug": "4113j-trinity",
+      "imdb_id": "tt37433759",
+      "title": "Trinity",
+      "year": 2026,
+      "score": 3,
+      "poster_path": "d5n8wccPZ9UVr4Qx8SpYvXCER4R.jpg",
+      "description": "A heroic naval officer's newfound connection to the secretary of defense leads her to uncover a trail of secrets that may tie him to a global threat.",
+      "first_air_date": "2026-12-01"
+    },
     {
       "slug": "433yk-toos-the-van-der-valk-kidnapping",
       "imdb_id": "tt38681811",
@@ -1433,16 +1443,6 @@
       "poster_path": "txj8ujTZwGUjpCdhCsQBnTlh4aS.jpg",
       "description": "After accidentally creating a new multiverse, comic book store owner Stuart Bloom must locate a quantum-interference device to restore reality.",
       "first_air_date": "2026-07-23"
-    },
-    {
-      "slug": "3p5uh-pompeii-out-of-time-with-tom-hiddleston",
-      "imdb_id": "tt34688214",
-      "title": "Pompeii: Out of Time with Tom Hiddleston",
-      "year": 2026,
-      "score": 7,
-      "poster_path": "qnOYQ6uqxj5HEuXtVf1vSZicok.jpg",
-      "description": "A historical exploration about the eruption of Vesuvius in 79 A.D. and the preserved Roman city it left behind.",
-      "first_air_date": "2026-07-22"
     }
   ]
 }
