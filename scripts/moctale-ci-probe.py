@@ -31,12 +31,37 @@ async def main():
         await page.evaluate("""(function(){const b=[...document.querySelectorAll('button[type=button]')].find(x=>/^username$/i.test(x.textContent.trim()));if(b)b.click();})()""")
         await page.sleep(1)
 
-        # Turnstile token (auto-solve in headed/xvfb)
+        # Turnstile: wait for auto-solve, then pyautogui OS-click fallback (non-residential IP need)
+        async def tok_len():
+            return await page.evaluate('(document.querySelector(\'input[name="cf-turnstile-response"]\')||{}).value?.length || 0') or 0
         tok = 0
-        for i in range(25):
-            tok = await page.evaluate('(document.querySelector(\'input[name="cf-turnstile-response"]\')||{}).value?.length || 0') or 0
+        for i in range(15):
+            tok = await tok_len()
             if tok: break
             await page.sleep(2)
+        if not tok:
+            log("auto-solve timeout; pyautogui click fallback")
+            try:
+                import pyautogui
+                pyautogui.FAILSAFE = False
+                geo = await page.evaluate("""(function(){
+                    const resp=document.querySelector('input[name="cf-turnstile-response"]');
+                    let wrap=null;if(resp){let n=resp.parentElement;while(n&&!wrap){if(n.querySelector('iframe'))wrap=n;n=n.parentElement;}}
+                    const b=wrap?wrap.getBoundingClientRect():null;
+                    return b?{x:b.x,y:b.y,w:b.width,h:b.height,sx:screenX,sy:screenY}:null;})()""")
+                if geo:
+                    for _ in range(3):
+                        pyautogui.moveTo(geo["sx"] + geo["x"] + 28, geo["sy"] + geo["y"] + geo["h"] / 2, duration=0.5)
+                        await page.sleep(0.3); pyautogui.click(); await page.sleep(4)
+                        tok = await tok_len()
+                        if tok: break
+            except Exception as e:
+                log("pyautogui err:", str(e)[:80])
+            if not tok:
+                for i in range(10):
+                    tok = await tok_len()
+                    if tok: break
+                    await page.sleep(2)
         log("TURNSTILE:", "solved len=%d" % tok if tok else "FAILED")
         if not tok:
             await page.save_screenshot("moctale-notoken.png"); return 1
