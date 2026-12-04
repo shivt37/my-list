@@ -44,7 +44,7 @@ async function solverLogin() {
       });
       const j = await res.json().catch(() => null);
       if (res.ok && j && j.cookie) return j.cookie;
-      say("login attempt", i + 1, "status", res.status, "| cookie:", j && j.cookie ? "yes" : "no");
+      say("login attempt", i + 1, "status", res.status, "| detail:", (j && (j.detail || j.error)) ? String(j.detail || j.error).slice(0, 120) : "?", "| cookie:", j && j.cookie ? "yes" : "no");
     } catch (e) {
       say("login attempt", i + 1, "error:", String(e.message).slice(0, 80));
     }

@@ -46,7 +46,7 @@ jobs:
           # the Turnstile widget (proven: local headful logs in, headless 500s).
           xvfb-run -a -s "-screen 0 1280x1024x24" bash -c '
             cd scripts/moctale-solver
-            python server.py --host 127.0.0.1 --port 8000 --browsers 1 &
+            python server.py --host 127.0.0.1 --port 8000 --browsers 1 > /tmp/solver.log 2>&1 &
             SOLVER_PID=$!
             for i in $(seq 1 60); do
               CODE=$(curl -s -o /dev/null -w "%{http_code}" -X POST "http://127.0.0.1:8000/login" -H "content-type: application/json" -d "{}" || echo 000)
@@ -56,6 +56,9 @@ jobs:
             cd "$GITHUB_WORKSPACE"
             node scripts/moctale-login.mjs
             RC=$?
+            echo "===== solver log (tail) ====="
+            tail -40 /tmp/solver.log || true
+            echo "===== end solver log ====="
             kill $SOLVER_PID 2>/dev/null || true
             exit $RC
           '
