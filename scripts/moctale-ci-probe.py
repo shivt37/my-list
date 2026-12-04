@@ -1,7 +1,8 @@
 """CI probe: prove moctale login works on GitHub Actions Ubuntu + Xvfb.
 Prints ONLY pass/fail milestones and counts. NEVER prints credentials or tokens.
 """
-import asyncio, os, sys, json, traceback
+import asyncio, os, sys, json, traceback, logging
+logging.basicConfig(level=logging.DEBUG, format="%(name)s %(levelname)s %(message)s")
 
 BASE = "https://www.moctale.in"
 USER = os.environ.get("MOCTALE_USER", "")
@@ -16,7 +17,7 @@ async def main():
     log("creds present (user chars:", len(USER), "pass chars:", len(PASS), ")")
 
     browser = await uc.start(headless=False, no_sandbox=True, browser_args=[
-        "--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu",
+        "--disable-dev-shm-usage", "--disable-gpu",
         "--window-position=0,0", "--window-size=1280,1024", "--lang=en-US"], lang="en-US")
     try:
         page = await browser.get(BASE + "/login", new_tab=False) if False else await browser.get(BASE + "/login")
