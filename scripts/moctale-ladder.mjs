@@ -109,7 +109,8 @@ export const crewAgree = (moNames, otherNames) => {
 // Returns {imdb, tmdb, kind, confidence} or null.
 //   confidence HIGH   = winner has 2+ agreeing sources (or tmdb: fallback)
 //   confidence MEDIUM = single strong source, year+kind gates green
-export async function resolveRow(row, ctx) {
+export async function resolveRow(row, ctx, log = () => {}) {
+  const tag = row.slug || row.name;
   const keys = titleKeys(row.name);
   const year = Number(row.year) || null;
   const type = row.is_show ? "series" : "movie";
@@ -159,10 +160,15 @@ export async function resolveRow(row, ctx) {
     }
   } catch { /* abstain */ }
 
+  for (const [id, e] of tally) {
+    const srcs = [...e.srcs].join("+");
+    log(`  [vote] ${tag}: imdb:${id} (score ${e.score}) via ${srcs}`);
+  }
   if (tally.size === 0) {
     // No agreeing IMDb id anywhere: ship the TMDB record as a fallback
     // (TMDB's own record type is the kind - no episode ambiguity).
     if (tmdbFallback && tmdbFallback.tmdbId) {
+      log(`  [tmdb-fallback] ${tag}: tmdb:${tmdbFallback.tmdbId} (no IMDb id anywhere)`);
       return { imdb: null, tmdb: tmdbFallback.tmdbId, kind: tmdbFallback.kind, confidence: "HIGH" };
     }
     return null;
@@ -181,15 +187,20 @@ export async function resolveRow(row, ctx) {
       if (!e.numericId || !e.mediaType) continue;
       let crew = null;
       try { crew = await ctx.tmdbCrew(e.mediaType, e.numericId); } catch { crew = null; }
-      if (!crew) continue;                       // abstain
+      if (!crew) { log(`  [crew-skip] ${tag}: imdb:${id} no TMDB crew (abstain)`); continue; }
       const isSeries = e.mediaType === "tv";
       // [] is truthy: fall back to crewNames only when the role list is EMPTY.
       const pick = (primary, fallback) => (primary && primary.length ? primary : (fallback || []));
       const moNames = isSeries ? pick(row.creatorNames, row.crewNames) : pick(row.directorNames, row.crewNames);
       const tmNames = isSeries ? crew.creators.concat(crew.directors) : crew.directors;
       if (moNames.length && tmNames.length) {
-        if (!crewAgree(moNames, tmNames)) { e.vetoed = true; continue; }
+        if (!crewAgree(moNames, tmNames)) {
+          e.vetoed = true;
+          log(`  [crew-veto] ${tag}: imdb:${id} ${isSeries ? "creators" : "directors"} disjoint (moctale: ${moNames.slice(0, 2).join(", ")} | tmdb: ${tmNames.slice(0, 2).join(", ")})`);
+          continue;
+        }
         e.score += 6;                            // decisive corroboration
+        log(`  [crew-ok] ${tag}: imdb:${id} crew matches (${moNames.slice(0, 2).join(", ")})`);
       }
       // cast overlap: capped, corroboration only
       if (row.castNames && row.castNames.length && crew.cast && crew.cast.length) {
@@ -200,18 +211,28 @@ export async function resolveRow(row, ctx) {
             if (!seen.has(t) && namesAgree(m, t)) { seen.add(t); hits++; break; }
           }
         }
-        e.score += Math.min(3, hits);
+        if (hits) {
+          e.score += Math.min(3, hits);
+          log(`  [cast] ${tag}: imdb:${id} ${hits} shared cast (cap 3)`);
+        }
       }
     }
     for (const [id, e] of [...tally]) if (e.vetoed) tally.delete(id);
-    if (tally.size === 0) return null;           // every candidate vetoed
+    if (tally.size === 0) {
+      log(`  [holdout] ${tag}: every candidate vetoed by crew`);
+      return null;
+    }
   }
 
   const ranked = [...tally.entries()].sort((a, b) => b[1].score - a[1].score);
   const [topId, top] = ranked[0];
   // A tie at the top is ambiguous -> hold out (never decided by popularity).
-  if (ranked.length > 1 && ranked[1][1].score === top.score) return null;
+  if (ranked.length > 1 && ranked[1][1].score === top.score) {
+    log(`  [holdout] ${tag}: tie at ${top.score} - ${ranked.slice(0, 3).map(([id, e]) => id + "(" + e.score + ")").join(" vs ")} - never decided by popularity`);
+    return null;
+  }
   // Single source, single vote: allowed (MEDIUM), the year gate already ran.
   const confidence = top.srcs.size >= 2 ? "HIGH" : "MEDIUM";
+  log(`  [resolve] ${tag}: imdb:${topId} (score ${top.score}, ${confidence}, ${[...top.srcs].join("+")})`);
   return { imdb: topId, tmdb: tmdbFallback ? tmdbFallback.tmdbId : null, kind: top.kind || type, confidence };
 }

@@ -428,21 +428,23 @@ export function makeCtx() {
 }
 
 // ── one row -> item ──
-export async function resolveOne(row, cache, ctx) {
+export async function resolveOne(row, cache, ctx, log = () => {}) {
   const slug = row.slug;
   if (!slug) return null;
   const hit = cache[slug];
   if (hit && hit.v === 1 && (hit.imdb || hit.tmdb)) {
     // re-validate: the row must still describe the same work
     if ((hit.title || "") === (row.name || "") && Number(hit.year) === Number(row.year)) {
+      log(`  [cached] ${slug}: ${hit.imdb || "tmdb:" + hit.tmdb} (0 requests)`);
       return itemFor(row, hit.imdb ? { imdb: hit.imdb, tmdb: hit.tmdb, kind: hit.kind } : { imdb: null, tmdb: hit.tmdb, kind: hit.kind });
     }
+    log(`  [cache-stale] ${slug}: cached ${hit.imdb || "tmdb:" + hit.tmdb} no longer matches "${row.name}" ${row.year} - re-resolving`);
   }
   // Cache RESOLVED ids only. A miss is retried on the next run: a transient
   // TMDB blip or a title that gains an IMDb id later must not be remembered
   // as permanently unresolvable.
-  const r = await resolveRow(row, ctx);
-  if (!r) return null;
+  const r = await resolveRow(row, ctx, log);
+  if (!r) { log(`  [held-out] ${slug}: ${row.name} (${row.year}) - no proven id`); return null; }
   cache[slug] = { imdb: r.imdb, tmdb: r.tmdb, kind: r.kind, title: row.name, year: row.year, v: 1, at: Date.now() };
   return itemFor(row, r);
 }
@@ -566,13 +568,14 @@ export async function main({ ids = idsArg, action = actionArg, deleteIds = delet
       const raw = await fetchRows(list);
       const rows = raw.map(normalizeRow).filter((r) => r.slug);
       if (!rows.length) throw new Error(`list ${list.name} returned no rows - refusing to overwrite`);
-      console.log(`[list] ${rows.length} rows, resolving IDs...`);
+      const cachedN = rows.filter((r) => cache[r.slug] && cache[r.slug].v === 1 && (cache[r.slug].imdb || cache[r.slug].tmdb)).length;
+      console.log(`[list] ${rows.length} rows (${cachedN} cached, ${rows.length - cachedN} to resolve)`);
 
       const items = [];
       const heldOut = [];
       for (let i = 0; i < rows.length; i++) {
         try {
-          const it = await resolveOne(rows[i], cache, ctx);
+          const it = await resolveOne(rows[i], cache, ctx, (m) => console.log(m));
           if (it) items.push(it); else heldOut.push(rows[i].slug);
         } catch (e) {
           heldOut.push(`${rows[i].slug} (${e.message})`);
@@ -586,7 +589,10 @@ export async function main({ ids = idsArg, action = actionArg, deleteIds = delet
       if (heldOut.length / rows.length > 0.1 && heldOut.length >= 5) {
         throw new Error(`${heldOut.length}/${rows.length} rows unresolvable (>10% and >=5) - refusing partial overwrite: ${heldOut.slice(0, 3).join("; ")}`);
       }
-      if (heldOut.length) console.warn(`  [held-out] ${heldOut.length}: ${heldOut.slice(0, 5).join("; ")}`);
+      if (heldOut.length) {
+        const shown = heldOut.slice(0, 10);
+        console.warn(`  [held-out-summary] ${heldOut.length}/${rows.length} (${((heldOut.length / rows.length) * 100).toFixed(1)}%): ${shown.join("; ")}${heldOut.length > 10 ? " …" : ""}`);
+      }
 
       // One row can write two catalogs (type=all). Split by item type.
       for (const { id: catalogId, type } of catalogIdsFor(list)) {
@@ -599,7 +605,7 @@ export async function main({ ids = idsArg, action = actionArg, deleteIds = delet
       run.finished_at = Date.now();
       run.movies_found = items.length;
       results.push({ catalog: list.id, moviesFound: items.length });
-      console.log(`[${list.id}] success - ${items.length} items`);
+      console.log(`[${list.id}] success - ${items.length} items, ${heldOut.length} held out`);
       consecutiveFailures = 0;
     } catch (e) {
       run.finished_at = Date.now();
