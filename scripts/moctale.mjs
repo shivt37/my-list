@@ -734,7 +734,7 @@ export async function main({ ids = idsArg, action = actionArg, deleteIds = delet
       run.status = "success";
       run.finished_at = Date.now();
       run.movies_found = items.length;
-      results.push({ catalog: list.id, name: list.name, type: list.type, listType: list.listType, moviesFound: items.length });
+      results.push({ name: list.name, catalog: list.id, type: list.type, listType: list.listType, moviesFound: items.length, heldOut: heldOut.length });
       const byKind = items.reduce((a, it) => (a[it.type] = (a[it.type] || 0) + 1, a), {});
       console.log(`[${list.id}] success - ${items.length} items (${Object.entries(byKind).map(([k, n]) => n + " " + k).join(", ")}), ${heldOut.length} held out`);
       consecutiveFailures = 0;
@@ -742,7 +742,7 @@ export async function main({ ids = idsArg, action = actionArg, deleteIds = delet
       run.finished_at = Date.now();
       run.movies_found = 0;
       run.error_message = e.message;
-      results.push({ catalog: list.id, name: list.name, type: list.type, listType: list.listType, error: e.message });
+      results.push({ name: list.name, catalog: list.id, type: list.type, listType: list.listType, error: e.message });
       console.error(`[${list.name || list.id}] failed: ${e.message}`);
       consecutiveFailures++;
     }

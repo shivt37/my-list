@@ -3,8 +3,10 @@ main = "src/index.js"
 compatibility_date = "2026-01-01"
 compatibility_flags = ["nodejs_compat"]
 
-# Runtime vars set ONLY in the Cloudflare dashboard (Variables and Secrets)
-# survive deploys.
+# Plain (non-secret) vars set ONLY in the Cloudflare dashboard survive deploys.
+# Secrets always survive a deploy regardless of this flag (Wrangler never
+# deletes secrets). keep_vars is what protects dashboard-set PLAIN vars, which
+# would otherwise be overwritten by the committed [vars] block on each build.
 keep_vars = true
 
 # UI-editable config + last-30 scrape run history live in KV.
@@ -41,3 +43,16 @@ GH_OFFICIAL_WORKFLOW = "official.yml"
 GH_TVSTATS_WORKFLOW = "tvstats.yml"
 GH_RT_WORKFLOW = "rt.yml"
 GH_TMDB_WORKFLOW = "tmdb.yml"
+
+# Persist worker logs + invocation logs across deploys (Workers Logs).
+# Without this block the dashboard toggle resets on the next build.
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+invocation_logs = true
+persist = true
+
+[observability.traces]
+enabled = false
+head_sampling_rate = 1
+persist = true
