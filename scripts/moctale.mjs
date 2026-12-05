@@ -438,11 +438,10 @@ export async function resolveOne(row, cache, ctx, log = () => {}) {
   if (hit && hit.v === 1 && (hit.imdb || hit.tmdb)) {
     // re-validate: the row must still describe the same work
     if ((hit.title || "") === (row.name || "") && Number(hit.year) === Number(row.year)) {
+      if (LOG_FULL) log(`  [cached] ${slug}: ${hit.imdb || "tmdb:" + hit.tmdb} (0 requests)`);
       return itemFor(row, hit.imdb ? { imdb: hit.imdb, tmdb: hit.tmdb, kind: hit.kind } : { imdb: null, tmdb: hit.tmdb, kind: hit.kind });
     }
     log(`  [cache-stale] ${slug}: cached ${hit.imdb || "tmdb:" + hit.tmdb} no longer matches "${row.name}" ${row.year} - re-resolving`);
-  } else if (hit && hit.v === 1 && (hit.imdb || hit.tmdb) && LOG_FULL) {
-    log(`  [cached] ${slug}: ${hit.imdb || "tmdb:" + hit.tmdb} (0 requests)`);
   }
   // Cache RESOLVED ids only. A miss is retried on the next run: a transient
   // TMDB blip or a title that gains an IMDb id later must not be remembered

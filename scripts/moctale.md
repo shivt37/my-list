@@ -181,14 +181,36 @@ browser-like fetch to moctale. If httpcloak ever fails to load, `proxyJson` fall
 
 ## Reading the log
 
+Clean rows are silent (same contract as rt): the default prints a handful of lines per
+list, and every row that needs attention.
+
 ```
-[list] Editor's Picks (explore)
-[list] 5 rows, resolving IDs...
-  [progress] 5/5 rows
-[moctale_abcd1234] success - 5 items
+[list] Moctale Select 100 (discover)
+[list] 100 rows (100 cached, 0 to resolve)
+[moctale_nijnholl] success - 100 items (100 movie), 0 held out
 ```
-`[held-out]` names rows that could not be proven; `[retry]` shows 429/5xx backoff.
-`[list] … returned no rows` / `>10% unresolvable` aborts and keeps the old file.
+
+When a row is contested or gets held, the ladder explains itself:
+
+| tag | meaning |
+|---|---|
+| `[vote] <slug>: imdb:tt… (score N) via tmdb+imdb` | each candidate's vote total (printed only when >1 candidate, i.e. a real contest) |
+| `[crew-ok] <slug>: imdb:tt… crew matches (Name, Name)` | moctale crew agrees with TMDB credits (decisive +6) |
+| `[crew-veto] <slug>: imdb:tt… directors disjoint (… | …)` | crew contradicts — candidate rejected |
+| `[crew-skip] <slug>: imdb:tt… no TMDB crew (abstain)` | one side missing — never blocks |
+| `[cast] <slug>: imdb:tt… N shared cast (cap 3)` | cast overlap, corroboration only |
+| `[cached] <slug>: tt… (0 requests)` | cache hit (only with `MOCTALE_LOG=full`) |
+| `[cache-stale] <slug>: … - re-resolving` | cached id no longer matches the row |
+| `[resolve] <slug>: imdb:tt… (score N, HIGH, tmdb+imdb)` | the winner and its confidence |
+| `[tmdb-fallback] <slug>: tmdb:N (no IMDb id anywhere)` | shipped a TMDB id because no IMDb id exists |
+| `[held-out] <slug>: <name> (<year>) - no proven id` | one row could not be proven |
+| `[held-out-summary] 3/100 (3.0%): a; b; c` | the list-level tally (all when ≤10, else first 10) |
+| `[retry] 429/403 for <path> - waiting Nms` | backoff on a worker/upstream blip |
+| `[list] … returned no rows` / `>10% AND >=5 unresolvable` | list aborted, previous file kept |
+
+**Verbose mode.** Set the repo variable `MOCTALE_LOG=full` (or run locally with
+`MOCTALE_LOG=full node moctale.mjs`) to print one `[cached]` line per resolved-from-cache row
+as well. Default is quiet so a 100-row list is ~3 lines instead of ~100.
 
 ## The two workflows
 
