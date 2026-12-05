@@ -147,6 +147,8 @@ export function isAuthEnabled(env) {
 export function isPublic(pathname) {
   if (pathname === "/" || pathname === "") return true;
   if (pathname === "/manifest.json") return true;
+  // Per-module filtered manifests (same public read-only contract).
+  if (/^\/m\/[a-z]+\/manifest\.json$/.test(pathname)) return true;
   if (pathname === "/status") return true;            // read-only, linked from page
   if (/^\/catalog\//.test(pathname)) return true;     // Stremio catalogs
   // Export-config + runs must stay open for the GitHub Actions workflows

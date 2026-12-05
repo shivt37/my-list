@@ -1508,7 +1508,7 @@ function renderScraper() {
     '</div>';
 
   document.getElementById('headerTitle').textContent = 'MDBList Scraper';
-  const toolbar = '<div class="scraper-toolbar"><button class="secondary" onclick="openStatus()">Status</button></div>';
+  const toolbar = '<div class="scraper-toolbar"><button class="secondary" onclick="copyModuleManifest()" title="Copy this module Stremio manifest URL">Manifest</button><button class="secondary" onclick="openStatus()">Status</button></div>';
 
   host.innerHTML = toolbar + cards + emptyHint + createSlot;
   applyDisabledState();
@@ -1754,7 +1754,7 @@ function renderRt() {
     '</div>';
 
   document.getElementById('headerTitle').textContent = 'RT Scraper';
-  const toolbar = '<div class="scraper-toolbar"><button class="secondary" onclick="openStatus()">Status</button></div>';
+  const toolbar = '<div class="scraper-toolbar"><button class="secondary" onclick="copyModuleManifest()" title="Copy this module Stremio manifest URL">Manifest</button><button class="secondary" onclick="openStatus()">Status</button></div>';
 
   host.innerHTML = toolbar + cards + emptyHint + createSlot;
   applyDisabledState();
@@ -1971,7 +1971,7 @@ function renderMoctale() {
     '</div>';
 
   document.getElementById('headerTitle').textContent = 'Moctale';
-  const toolbar = '<div class="scraper-toolbar"><button class="secondary" onclick="openStatus()">Status</button></div>';
+  const toolbar = '<div class="scraper-toolbar"><button class="secondary" onclick="copyModuleManifest()" title="Copy this module Stremio manifest URL">Manifest</button><button class="secondary" onclick="openStatus()">Status</button></div>';
   host.innerHTML = toolbar + cards + emptyHint + createSlot;
   applyDisabledState();
   if (listNameEditIndex >= 0 && listNameEditIndex < lists.length) {
@@ -2249,7 +2249,7 @@ function renderTvstats() {
     '</div>';
 
   document.getElementById('headerTitle').textContent = 'Television Stats Scraper';
-  const toolbar = '<div class="scraper-toolbar"><button class="secondary" onclick="openStatus()">Status</button></div>';
+  const toolbar = '<div class="scraper-toolbar"><button class="secondary" onclick="copyModuleManifest()" title="Copy this module Stremio manifest URL">Manifest</button><button class="secondary" onclick="openStatus()">Status</button></div>';
 
   host.innerHTML = toolbar + cards + emptyHint + createSlot;
   applyDisabledState();
@@ -2417,7 +2417,7 @@ function renderOfficial() {
   }).join('');
 
   document.getElementById('headerTitle').textContent = 'MDBList Official List';
-  const toolbar = '<div class="scraper-toolbar"><button class="secondary" onclick="openStatus()">Status</button></div>';
+  const toolbar = '<div class="scraper-toolbar"><button class="secondary" onclick="copyModuleManifest()" title="Copy this module Stremio manifest URL">Manifest</button><button class="secondary" onclick="openStatus()">Status</button></div>';
   const addSlot =
     '<div class="create-slot">' +
       '<button class="btn-create-list" onclick="openOfficialPicker()">' +
@@ -2593,7 +2593,7 @@ function renderSimkl() {
   }).join('');
 
   document.getElementById('headerTitle').textContent = 'Simkl List';
-  const toolbar = '<div class="scraper-toolbar"><button class="secondary" onclick="openStatus()">Status</button></div>';
+  const toolbar = '<div class="scraper-toolbar"><button class="secondary" onclick="copyModuleManifest()" title="Copy this module Stremio manifest URL">Manifest</button><button class="secondary" onclick="openStatus()">Status</button></div>';
 
   // Global timezone for what "today" means - one selector for both lists.
   // Value stored in state.simkl.timezone (IANA name); dirty-gating and
@@ -2929,7 +2929,7 @@ function renderTmdb() {
   }).join('');
 
   document.getElementById('headerTitle').textContent = 'TMDB List';
-  const toolbar = '<div class="scraper-toolbar"><button class="secondary" onclick="openStatus()">Status</button></div>';
+  const toolbar = '<div class="scraper-toolbar"><button class="secondary" onclick="copyModuleManifest()" title="Copy this module Stremio manifest URL">Manifest</button><button class="secondary" onclick="openStatus()">Status</button></div>';
   const emptyHint = lists.length ? '' : '<div class="official-note">No TMDB discover lists yet - add your first below.</div>';
   const trigger = lists.length
     ? '<button class="btn-create-list" id="tmdbCreateBtn" onclick="showTmdbCreate()">' +
@@ -3833,6 +3833,13 @@ async function confirmRefresh() {
 function openStatus() {
   const p = activeModule === 'official' ? 'official' : activeModule === 'simkl' ? 'simkl' : activeModule === 'tmdb' ? 'tmdb' : activeModule === 'tvstats' ? 'tvstats' : activeModule === 'rt' ? 'rt' : activeModule === 'moctale' ? 'moctale' : 'scraper';
   window.open(ORIGIN + '/status?page=' + p, '_blank');
+}
+
+// Open this module's filtered Stremio manifest in a new tab (install just this
+// module as a separate addon in Stremio / Nuvio / AioMetadata). tvstats -> "ts".
+function copyModuleManifest() {
+  const m = activeModule === 'tvstats' ? 'ts' : activeModule;
+  window.open(ORIGIN + '/m/' + m + '/manifest.json', '_blank');
 }
 
 document.getElementById('saveBtn').onclick = saveAll;

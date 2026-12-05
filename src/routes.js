@@ -70,7 +70,9 @@ export function toIST(ms) {
   return `${pad(d.getUTCDate())}-${pad(d.getUTCMonth() + 1)}-${d.getUTCFullYear()} ${pad(h12)}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())} ${ampm}`;
 }
 
-export async function buildManifest(env) {
+export const MANIFEST_MODULES = ["tvstats", "rt", "moctale", "scraper", "official", "simkl", "tmdb"];
+
+export async function buildManifest(env, moduleFilter = null) {
   const cfg = await loadConfig(env.STORE);
   const enabled = cfg.scraper.lists.filter((l) => l.enabled);
   // Scraper lists first, then official lists (only their enabled slugs),
@@ -116,35 +118,43 @@ export async function buildManifest(env) {
   const moctaleCatalogs = cfg.moctale.lists
     .filter((l) => l.enabled)
     .flatMap((l) => l.type === "all"
-      ? [{ name: `${l.name} — Movies`, id: `${l.id}_m`, type: "movie", extra: [{ name: "skip", isRequired: false }] },
-         { name: `${l.name} — Shows`, id: `${l.id}_s`, type: "series", extra: [{ name: "skip", isRequired: false }] }]
+      ? [{ name: `${l.name} - Movies`, id: `${l.id}_m`, type: "movie", extra: [{ name: "skip", isRequired: false }] },
+         { name: `${l.name} - Shows`, id: `${l.id}_s`, type: "series", extra: [{ name: "skip", isRequired: false }] }]
       : [{ name: l.name, id: l.id, type: l.type, extra: [{ name: "skip", isRequired: false }] }]);
   const catalogs = [
-    ...tvstatsCatalogs,
-    ...rtCatalogs,
-    ...moctaleCatalogs,
+    ...tvstatsCatalogs.map((c) => ({ ...c, module: "tvstats" })),
+    ...rtCatalogs.map((c) => ({ ...c, module: "rt" })),
+    ...moctaleCatalogs.map((c) => ({ ...c, module: "moctale" })),
     ...enabled.map((l) => ({
       name: l.name,
       id: l.id,
       type: l.type,
       extra: [{ name: "skip", isRequired: false }],
+      module: "scraper",
     })),
-    ...officialCatalogs,
-    ...simklCatalogs,
-    ...tmdbCatalogs,
+    ...officialCatalogs.map((c) => ({ ...c, module: "official" })),
+    ...simklCatalogs.map((c) => ({ ...c, module: "simkl" })),
+    ...tmdbCatalogs.map((c) => ({ ...c, module: "tmdb" })),
   ];
+  // Per-module filtered manifest: expose only that module's catalogs under a
+  // distinct addon id/name so Stremio/Nuvio/AioMetadata treat it as a separate
+  // installable addon (catalog ids stay shared - uniqueness is per-addon, and
+  // the same /catalog endpoint serves both). Full manifest is unchanged.
+  const picked = moduleFilter ? catalogs.filter((c) => c.module === moduleFilter) : catalogs;
+  const out = picked.map(({ module, ...c }) => c); // strip the internal tag
   return {
-    id: ADDON_ID,
+    id: moduleFilter ? `${ADDON_ID}.${moduleFilter}` : ADDON_ID,
     version: ADDON_VERSION,
-    name: ADDON_NAME,
+    name: moduleFilter ? `${ADDON_NAME} (${moduleFilter})` : ADDON_NAME,
     description: ADDON_DESCRIPTION,
     resources: ["catalog"],
     types: ["movie", "series"],
     // F41: advertise the /configure admin SPA - Stremio shows a Configure
     // button next to Install pointing at /configure. configurationRequired
-    // stays absent (false): the addon works unconfigured.
-    behaviorHints: { configurable: true },
-    catalogs,
+    // stays absent (false): the addon works unconfigured. Filtered manifests
+    // share the same global config, so they do not advertise it.
+    behaviorHints: moduleFilter ? {} : { configurable: true },
+    catalogs: out,
   };
 }
 

@@ -11,7 +11,7 @@ import { handleClockWatchdog } from "./cron.js";
 // CLOCK binding (wrangler.toml). Re-export keeps the class in clock.js,
 // which has zero worker-only imports so it loads under plain node tests.
 export { Clock } from "./clock.js";
-import { buildManifest, handleCatalog, handleStatus, handleSaveConfig, handleExportConfig, handleTriggerRefresh, handleRunsPost, handleClockNext, handleTsFetch, handleTmdbSearch, handleTmdbPreviewDiscover, handleTmdbNetworkSearch, handleTmdbNetworkDetail, handleTmdbDetail, handleMdblistOfficialCatalog, configureResponse, CATALOG_RE, handleMoctaleLogin, handleMoctaleFetch } from "./routes.js";
+import { buildManifest, MANIFEST_MODULES, handleCatalog, handleStatus, handleSaveConfig, handleExportConfig, handleTriggerRefresh, handleRunsPost, handleClockNext, handleTsFetch, handleTmdbSearch, handleTmdbPreviewDiscover, handleTmdbNetworkSearch, handleTmdbNetworkDetail, handleTmdbDetail, handleMdblistOfficialCatalog, configureResponse, CATALOG_RE, handleMoctaleLogin, handleMoctaleFetch } from "./routes.js";
 import { statusPageResponse } from "./status.js";
 import { checkSession, isPublic, isAdminPath, isAuthEnabled, handleLogin, handleLogout, loginPageHtml, pinMatches, rateLimitLogin } from "./auth.js";
 
@@ -83,6 +83,15 @@ export default {
 
     if (pathname === "/manifest.json") {
       return json(await buildManifest(env));
+    }
+
+    // Per-module filtered manifest: /m/<module>/manifest.json (ts = tvstats).
+    // Distinct addon id per module so Stremio/Nuvio install it separately.
+    const moduleManifest = pathname.match(/^\/m\/([a-z]+)\/manifest\.json$/);
+    if (moduleManifest) {
+      const mod = moduleManifest[1] === "ts" ? "tvstats" : moduleManifest[1];
+      if (!MANIFEST_MODULES.includes(mod)) return json({ error: "Unknown module" }, 404);
+      return json(await buildManifest(env, mod));
     }
 
     const catalogMatch = pathname.match(CATALOG_RE);
