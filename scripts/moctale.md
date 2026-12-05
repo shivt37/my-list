@@ -13,8 +13,9 @@ Runs on GitHub Actions, writes `data/moctale_<id>.json`, served via GitHub Pages
 3. Resolves every row to an IMDb id (RT-style 2-of-3 vote + gates), or a `tmdb:` fallback.
 4. Writes `data/moctale_<id>.json` and POSTs a run record to the worker.
 
-**It never guesses.** An unresolved row is held out; the list aborts only when **more than 10% AND at least
-5 rows** are held out (a 6-row list with one genuinely ambiguous title keeps publishing).
+**It never guesses.** An unresolved row is held out; the list aborts only when holds reach
+`50% of rows` — a systemic block, not a few hard titles (a 6-row list with one genuinely
+ambiguous title keeps publishing).
 
 ## The six list types
 
@@ -95,6 +96,19 @@ de-article, `Part One`/`Part 1`, `Chapter One`/`1`, trailing `The Conclusion`.
 So moctale's "Dune: Part One" resolves to TMDB/IMDb's "Dune"; "Below" never matches
 "Five Feet Below".
 
+`extraKeys` adds two more **exact** forms that real moctale wording needs:
+- trailing parentheticals — IMDb "Attack on Titan: The Last Attack" vs moctale
+  "… (Compilation Version)";
+- a token permutation (only for ≥4-word titles) — IMDb "Steel Ball Run: JoJo's Bizarre
+  Adventure" vs moctale "JoJo's Bizarre Adventure: Steel Ball Run".
+
+`fold()` normalizes curly apostrophes/dashes first, so "JoJo’s" matches "JoJo's";
+`normTitle` folds the multiplication sign too, so moctale's "Hunter × Hunter" matches
+TMDB's "Hunter x Hunter".
+`isExact` is strict set membership for every vote. The relaxed `titlesCompatible`
+(whole-word containment) is used **only** after TMDB has bound a candidate to the exact
+IMDb id, so "The Dark Knight" can never match "The Dark Knight Rises" on a vote.
+
 ### 3. Gates
 
 - **year** ±1 (a slug year `-YYYY` is used when the API row has no year field).
@@ -103,10 +117,75 @@ So moctale's "Dune: Part One" resolves to TMDB/IMDb's "Dune"; "Below" never matc
   dots/spacing so "Girish AD" agrees with "Girish A. D." and rejects different people who
   merely share a surname).
 
-### 4. Confidence
+### 3b. Evidence (detail page + TMDB credits)
+
+Voting alone cannot separate same-title works (a remake, a co-production short, a TV
+special). When a vote is ambiguous, the resolver reads the moctale **detail page**
+(`/api/library/content/<slug>`) — it carries crew with explicit role labels, cast,
+categories and the true year — and scores it against the TMDB record:
+
+| evidence | points |
+|---|---|
+| year exact / ±1 / conflicting | 4 / 2 / −4 (penalty, not a veto) |
+| decisive Director (movie) or Director/Showrunner/Creator (series) | **6** |
+| Writer | 3 |
+| producer overlap | **1 — never decisive** |
+| shared cast (cap 3) | 1 each |
+
+Producer overlap is deliberately worth only 1. James Gunn and Peter Safran are producers on
+every DCU title; scoring that at 6 would "prove" The Authority or an untitled Wonder Woman
+film from a producer credit alone.
+
+Three rules keep this from creating wrong ids:
+
+1. **The vote decides the winner; evidence vetoes or rescues — it never re-ranks.** Ranking
+   by evidence let a Wes Anderson co-production short ("Poison") outscore its own parent film
+   on shared crew/cast. On a **vote tie** the winner is never the sort's insertion order: a
+   unique evidence max breaks the tie; if evidence ties too, the earliest TMDB premiere among
+   candidates at the row year wins (the main run precedes its split/special — "Horimiya" over
+   "Horimiya Piece", Prison School S1 over its later 9-ep split); only an exact date tie is
+   held out.
+2. **An unverifiable vote winner is demoted.** A candidate whose TMDB record cannot be read
+   (no year, no crew, no cast) must never beat a rival that *can* be verified. This is the
+   exactly-caught bug where Steins;Gate's live-action remake outvoted the 2011 anime.
+3. **Anime needs a different ceiling.** Anime detail pages carry one manga author and no
+   cast (measured 20/20), and TMDB anime records usually have empty credits. Crew/cast proof
+   is therefore structurally impossible; the strongest available evidence is TMDB's own
+   `external_ids.imdb_id` **binding** plus an exact title. That is authoritative — the same
+   link TMDB itself uses — not popularity. An **anime gate** rejects live-action genres for
+   `is_anime` rows.
+
+### 4. Acceptance tiers
+
+Accepted only when one holds (otherwise the row is held out):
+
+| tier | condition |
+|---|---|
+| `crew+year` | decisive crew/creator match + year |
+| `2-sources` | two independent sources agree |
+| `single-strong` | one strong exact title+year source (RT's rule) |
+| `cast+year` | ≥2 shared cast + year |
+| `writer+exact-year` | writer match + exact year |
+| `tmdb-bound` | TMDB record's `imdb_id` **is** this candidate (title may differ: "Grand Blue" = "Grand Blue Dreaming" — the bind is the proof) |
+| `off-year-bound` | series, sole candidate, bound, year gap ≤3 (moctale carries the sibling work's year) |
+| `rescue-crew` / `rescue-bound` | proof found by the no-candidate rescue search |
+| `tie-vote-margin` | evidence ties, both decisive+year, one side's exact-title vote dominates 10:1 |
+
+### 5. Confidence
 
 `HIGH` = 2+ sources agree, or a `tmdb:` fallback. `MEDIUM` = a single source passing every
 gate. Both are publishable; the module does not fail closed below HIGH by default.
+
+The emitted id is an IMDb id whenever one exists. A `tmdb:` id is used only when TMDB has no
+IMDb id for that work at all — never as a silent downgrade while an IMDb candidate was
+available.
+
+## The guard (when a list is refused)
+
+A list is refused only when holds reach `50% of rows` — a systemic block, not a few
+hard titles. Curated franchise and anime lists concentrate legitimately ambiguous entries
+(untitled projects, manga-only stubs), so holding a quarter of a 20-row list is a real
+result. The all-rows-unresolvable guard still catches a genuinely broken fetch.
 
 ## Cache
 
@@ -206,7 +285,7 @@ When a row is contested or gets held, the ladder explains itself:
 | `[held-out] <slug>: <name> (<year>) - no proven id` | one row could not be proven |
 | `[held-out-summary] 3/100 (3.0%): a; b; c` | the list-level tally (all when ≤10, else first 10) |
 | `[retry] 429/403 for <path> - waiting Nms` | backoff on a worker/upstream blip |
-| `[list] … returned no rows` / `>10% AND >=5 unresolvable` | list aborted, previous file kept |
+| `[list] … returned no rows` / `>=50% unresolvable` | list aborted, previous file kept |
 
 **Verbose mode.** Set the repo variable `MOCTALE_LOG=full` (or run locally with
 `MOCTALE_LOG=full node moctale.mjs`) to print one `[cached]` line per resolved-from-cache row
@@ -256,7 +335,30 @@ via CDP `Runtime.evaluate`, so the request carries the browser's cookies, UA and
 | login `500 … no auth cookie` | WAF rejected the login, or Turnstile not solved | check the solver is **headed under xvfb**; check pinned deps |
 | `login attempt 1 error: fetch failed` | solver still booting | harmless (attempt 2 retries); readiness now waits for a JSON answer |
 | `rail not found` | a rail name changed on moctale | update the dropdown list in `configure.js` + `MOCTALE_RAILS` |
-| `>10% rows unresolvable` | systemic id-resolution gap | list aborts, previous file kept; inspect `[held-out]` |
+| `>=50% rows unresolvable` | systemic id-resolution gap | list aborts, previous file kept; inspect `[held-out]` |
+
+## Difference from `rt.mjs` — and why
+
+Both modules refuse to guess: an unproven row is held out. The shapes differ because the
+**sources** differ, not the philosophy.
+
+| | Rotten Tomatoes (`rt.mjs`) | Moctale (this module) | why |
+|---|---|---|---|
+| detail page | RT HTML detail, linked only from ambiguous rows | moctale JSON detail; crew carries **role labels** | moctale's roles (Director/Showrunner/Writer/Producer) let us weight evidence instead of guessing from a name list |
+| crew weight | director/creator decisive; producer +2 | same split, producer worth **1** | Gunn/Safran produce every DCU title — producer credit must never identify a work |
+| anime | RT carries no anime-specific gate | **anime gate** + `tmdb-bound` tier | anime pages list one manga author and no cast; TMDB anime credits are usually empty, so crew proof is impossible and the binding is the ceiling |
+| verdicts | 3 (TMDB, suggest, Cinemeta) | same 3 | identical vote discipline |
+| title matching | exact + alias keys | exact + alias + parenthetical + permutation + typographic fold | moctale writes "JoJo’s", "… (Compilation Version)", and reorders subtitles |
+| tie handling | tie → hold out, then evidence rescore | same, plus a 10:1 exact-title vote tie-break | same-universe shorts tie on crew/cast by construction |
+| verification | `verifyWinner` veto → rescore | evidence veto, **demote unverifiable winner**, rescore | catches the Steins;Gate remake-vs-anime case |
+| kind gate | IMDb `titleType` via GraphQL | TMDB `/find` kind + row shape | no keyless IMDb GraphQL dependency in CI |
+| failure mode | hold out | hold out, and emit `tmdb:` only when no IMDb id exists anywhere | never a silent downgrade |
+
+Measured on 750 live rows (8 lists: collection, award movies/shows, action movies/shows,
+top-100 movies/shows/anime): **749 resolved, 1 genuine holdout** (Stardust Crusaders exists
+only as a season of `tt2359704`). Every shipped id was independently checked against
+Cinemeta/IMDb; the only real error found in testing (Steins;Gate) is fixed by the demotion
+rule. See `scratch/moctale/audit_id/DESIGN-v2-tested.md`.
 
 ## File map
 

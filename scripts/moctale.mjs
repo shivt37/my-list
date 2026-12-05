@@ -20,7 +20,7 @@
 import { readFileSync, writeFileSync, renameSync, existsSync, unlinkSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { resolveRow, titleKeys, kindOkFor } from "./moctale-ladder.mjs";
+import { resolveRow, titleKeys, isExact, kindOkFor } from "./moctale-ladder.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 export const ROOT = join(__dirname, "..");
@@ -313,12 +313,57 @@ async function tmdbGet(path, params = {}) {
   const token = tmdbToken();
   if (!token) throw new Error("TMDB_READ_ACCESS_TOKEN is not set");
   const url = `https://api.themoviedb.org/3${path}?${new URLSearchParams(params)}`;
-  const res = await fetch(url, {
-    headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
-    signal: AbortSignal.timeout(30000),
-  });
-  if (!res.ok) throw new Error(`TMDB ${path} -> ${res.status}`);
-  return res.json();
+  // Retries matter once evidence runs per row: a 100-row list issues ~300
+  // calls and back-to-back requests do get reset (ECONNRESET) or 429'd.
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    let res;
+    try {
+      res = await fetch(url, {
+        headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+        signal: AbortSignal.timeout(30000),
+      });
+    } catch (e) {
+      if (attempt === 3) throw new Error(`TMDB ${path} -> ${e.message}`);
+      await sleep(800 * attempt);
+      continue;
+    }
+    if (res.ok) return res.json();
+    if ((res.status === 429 || res.status >= 500) && attempt < 3) {
+      await sleep(1500 * attempt);
+      continue;
+    }
+    throw new Error(`TMDB ${path} -> ${res.status}`);
+  }
+}
+
+// One moctale detail page: crew with ROLE LABELS, cast, categories. This is
+// the moctale equivalent of RT's detail page and the source of the resolver's
+// identity proof. Success-only memo: a transient failure must be retried next
+// run, never remembered.
+const detailMemo = new Map();
+export async function moctaleDetail(slug, origin = WORKER_ORIGIN) {
+  if (detailMemo.has(slug)) return detailMemo.get(slug);
+  let out = null;
+  try {
+    const j = await proxyJson(`/api/library/content/${slug}`, origin);
+    const c = j.content || j;
+    out = {
+      year: Number(c.year) || null,
+      is_show: !!c.is_show,
+      categories: (c.category_list || []).map((x) => x.name || x).filter(Boolean),
+      country: c.country_of_origin || null,
+      crew: (c.crew_list || []).map((x) => ({
+        n: x.name,
+        roles: (x.role_list || []).map((r) => String(r).toLowerCase()),
+      })).filter((x) => x.n),
+      directors: (c.director_list || []).map((x) => x.name).filter(Boolean),
+      cast: (c.actor_list || []).map((x) => x.name).filter(Boolean),
+    };
+    detailMemo.set(slug, out);
+  } catch {
+    out = null; // not memoized: retried on the next run
+  }
+  return out;
 }
 
 export function makeCtx() {
@@ -335,13 +380,12 @@ export function makeCtx() {
         for (const r of (j.results || []).slice(0, 5)) {
           const name = r.title || r.name;
           const y = Number(String(r.release_date || r.first_air_date || "").slice(0, 4)) || null;
-          // STRONG only on full-title equality (RT's rule: a de-articled
-          // alias like "The Train" vs "Train" is NOT a strong identity - it
-          // is how a different work ties the real one). An alias or a
-          // one-word drift with an EXACT year is still a candidate, but only
-          // as a WEAK vote - a second source must lift it.
-          const full = titleKeys(name)[0];
-          const exact = keys.includes(full);
+          // STRONG only on an exact key-set hit - including the permutation /
+          // parenthetical forms resolveRow generated (IMDb titles a show
+          // "Steel Ball Run: JoJo's Bizarre Adventure" where moctale puts the
+          // franchise first). A drifted title with an EXACT year is still a
+          // candidate, but only as a WEAK vote - a second source must lift it.
+          const exact = isExact(keys, name);
           const sameYear = year && y === year;
           if (!exact && !sameYear) continue;
           let imdb = null;
@@ -369,10 +413,10 @@ export function makeCtx() {
           if (year && y && Math.abs(y - year) > 1) continue;
           // EXACT-ONLY for a strong vote (RT's rule). A suggestion whose title
           // merely contains the query ("Train Dreams" for "Train") must not
-          // count 10 - it can only corroborate as a weak 1.
-          const fullName = titleKeys(d.l || "")[0];
-          const exact = keys.includes(fullName);
-          if (!exact) continue;
+          // count 10 - it can only corroborate as a weak 1. isExact picks up
+          // the permutation form ("Steel Ball Run: JoJo's..." vs moctale's
+          // franchise-first title).
+          if (!isExact(keys, d.l || "")) continue;
           out.push({ id: d.id, title: d.l, year: y, kind: d.qid || d.q || "" });
         }
         if (out.length) break;
@@ -418,14 +462,95 @@ export function makeCtx() {
           if (!/^tt\d+$/.test(id || "")) continue;
           const y = Number(String(m.releaseInfo || m.year || "").match(/\d{4}/)?.[0]) || null;
           if (year && y && Math.abs(y - year) > 1) continue;
-          // EXACT-ONLY: a search result whose name is not the queried title is
-          // not evidence (Cinemeta's top-8 is popularity-ranked, not exact).
-          if (!keys.includes(titleKeys(m.name || "")[0])) continue;
+          // EXACT-ONLY: a search result whose name is not one of the queried
+          // title's exact key forms is not evidence (Cinemeta's top-8 is
+          // popularity-ranked, not exact). isExact covers permutations too.
+          if (!isExact(keys, m.name || "")) continue;
           out.push({ id, name: m.name, year: y });
         }
         if (out.length) break;
       }
       return out;
+    },
+    // ── evidence adapters (design S3): moctale detail + TMDB credits ──
+    async detail(slug) { return moctaleDetail(slug); },
+    // S2 rescue: the ordinary search is kind- and year-strict, so a title the
+    // sources file under the OTHER kind or a different year finds no
+    // candidate at all. This searches BOTH kinds, with and without the year,
+    // across the row's name forms, and keeps only hits TMDB binds to an IMDb
+    // id (a candidate — evidence still has to prove it).
+    async tmdbSearchAny(queries, year, rowType) {
+      const seen = new Set();
+      const out = [];
+      const kinds = rowType === "series" ? ["tv", "movie"] : ["movie", "tv"];
+      // NO early break: the exact name often matches a sibling work first
+      // (Your Lie in April the 2016 FILM), while the wanted anime lives under
+      // the tv search. Collect across every query/kind, both with and without
+      // the year, behind the exact-year hits first.
+      for (const q of queries.slice(0, 4)) {
+        for (const mediaType of kinds) {
+          for (const useYear of year ? [true, false] : [false]) {
+            await tmdbPace();
+            const params = { query: q, include_adult: "false" };
+            if (useYear) params.year = String(year);
+            let j;
+            try { j = await tmdbGet(`/search/${mediaType}`, params); } catch { continue; }
+            for (const h of (j.results || []).slice(0, 5)) {
+              const hname = h.title || h.name;
+              const hy = Number(String(h.release_date || h.first_air_date || "").slice(0, 4)) || null;
+              // Series rows may carry a sibling work's year (moctale's anime
+              // row for Your Lie in April says 2016 = the FILM, while the
+              // anime is 2014). Allow a wider window for a tv record on a
+              // series row; the evidence stage still proves it by binding.
+              const maxGap = rowType === "series" && mediaType === "tv" ? 3 : 1;
+              if (year && hy && Math.abs(hy - year) > maxGap) continue;
+              const key = `${mediaType}:${h.id}`;
+              if (seen.has(key)) continue;
+              seen.add(key);
+              await tmdbPace();
+              let imdb = null;
+              try { const ext = await tmdbGet(`/${mediaType}/${h.id}/external_ids`); imdb = ext.imdb_id || null; } catch { /* skip */ }
+              if (!imdb) continue;
+              out.push({ id: imdb, mediaType, numericId: h.id, name: hname, year: hy, exactYear: !!(year && hy === year) });
+            }
+          }
+        }
+      }
+      // Exact-year hits first, then the rest; stable within.
+      return out.sort((a, b) => (b.exactYear ? 1 : 0) - (a.exactYear ? 1 : 0));
+    },
+    // TMDB record for a numeric id: kind, date, credits, genres, AND its own
+    // external_ids.imdb_id (the authoritative binding used as a proof tier).
+    async tmdbEvidence(mediaType, numericId) {
+      if (!numericId) return null;
+      await tmdbPace();
+      const d = await tmdbGet(`/${mediaType}/${numericId}`, { append_to_response: "credits,external_ids" });
+      if (!d) return null;
+      const crew = (d.credits && d.credits.crew) || [];
+      return {
+        kind: mediaType,
+        title: d.title || d.name,
+        date: d.release_date || d.first_air_date || null,
+        imdb: (d.external_ids && d.external_ids.imdb_id) || d.imdb_id || null,
+        creators: (d.created_by || []).map((x) => x.name).filter(Boolean),
+        directors: crew.filter((c) => c.job === "Director").map((c) => c.name).filter(Boolean),
+        writers: crew.filter((c) => /Writer|Screenplay|Story/i.test(c.job || "")).map((c) => c.name).filter(Boolean),
+        producers: crew.filter((c) => /Producer/i.test(c.job || "")).map((c) => c.name).filter(Boolean),
+        cast: ((d.credits && d.credits.cast) || []).slice(0, 12).map((c) => c.name).filter(Boolean),
+        genres: (d.genres || []).map((g) => g.name).filter(Boolean),
+      };
+    },
+    // Reverse binding: an IMDb id -> its TMDB record (kind + numeric id).
+    async tmdbFind(tt) {
+      if (!/^tt\d+$/.test(String(tt || ""))) return null;
+      await tmdbPace();
+      const f = await tmdbGet(`/find/${tt}`, { external_source: "imdb_id" });
+      if (!f) return null;
+      const tv = (f.tv_results || [])[0];
+      const mv = (f.movie_results || [])[0];
+      if (tv) return { mediaType: "tv", numericId: tv.id };
+      if (mv) return { mediaType: "movie", numericId: mv.id };
+      return null;
     },
   };
 }
@@ -447,8 +572,8 @@ export async function resolveOne(row, cache, ctx, log = () => {}) {
   // TMDB blip or a title that gains an IMDb id later must not be remembered
   // as permanently unresolvable.
   const r = await resolveRow(row, ctx, log);
-  if (!r) { log(`  [held-out] ${slug}: ${row.name} (${row.year}) - no proven id`); return null; }
-  cache[slug] = { imdb: r.imdb, tmdb: r.tmdb, kind: r.kind, title: row.name, year: row.year, v: 1, at: Date.now() };
+  if (!r) { log(`  [held-out] ${slug} (${row.is_show ? "show" : "movie"}): ${row.name} (${row.year}) - no proven id`); return null; }
+  cache[slug] = { imdb: r.imdb, tmdb: r.tmdb, kind: r.kind, tier: r.tier || null, title: row.name, year: row.year, v: 1, at: Date.now() };
   return itemFor(row, r);
 }
 
@@ -578,7 +703,7 @@ export async function main({ ids = idsArg, action = actionArg, deleteIds = delet
       const heldOut = [];
       for (let i = 0; i < rows.length; i++) {
         try {
-          const it = await resolveOne(rows[i], cache, ctx, (m) => { if (LOG_FULL || !/\[cached\]/.test(m)) console.log(m); });
+          const it = await resolveOne(rows[i], cache, ctx, (m) => { if (LOG_FULL || !/\[cached\]/.test(m)) console.log(`[${list.name}]${m}`); });
           if (it) items.push(it); else heldOut.push(rows[i].slug);
         } catch (e) {
           heldOut.push(`${rows[i].slug} (${e.message})`);
@@ -586,11 +711,13 @@ export async function main({ ids = idsArg, action = actionArg, deleteIds = delet
         if ((i + 1) % 25 === 0 || i + 1 === rows.length) console.log(`  [progress] ${i + 1}/${rows.length}`);
       }
       if (!items.length) throw new Error(`all ${rows.length} rows unresolvable - refusing to overwrite`);
-      // Abort only on a SYSTEMIC block: >10% AND at least 5 rows. On a tiny
-      // list (say 6 rows) one legitimately ambiguous title must not kill the
-      // whole list - that is a real holdout, not a broken run.
-      if (heldOut.length / rows.length > 0.1 && heldOut.length >= 5) {
-        throw new Error(`${heldOut.length}/${rows.length} rows unresolvable (>10% and >=5) - refusing partial overwrite: ${heldOut.slice(0, 3).join("; ")}`);
+      // Abort only on a SYSTEMIC block: >= 50% of the list held out. Curated
+      // franchise/anime lists concentrate legitimately ambiguous titles
+      // (untitled projects, manga-only stubs) - holding a fraction is a real
+      // result, not a broken run. A genuinely failed fetch still trips the
+      // all-rows guard above.
+      if (heldOut.length >= Math.ceil(rows.length * 0.5)) {
+        throw new Error(`${heldOut.length}/${rows.length} rows unresolvable (>=50%) - refusing partial overwrite: ${heldOut.slice(0, 3).join("; ")}`);
       }
       if (heldOut.length) {
         const shown = heldOut.slice(0, 10);
@@ -607,7 +734,7 @@ export async function main({ ids = idsArg, action = actionArg, deleteIds = delet
       run.status = "success";
       run.finished_at = Date.now();
       run.movies_found = items.length;
-      results.push({ catalog: list.id, moviesFound: items.length });
+      results.push({ catalog: list.id, name: list.name, type: list.type, listType: list.listType, moviesFound: items.length });
       const byKind = items.reduce((a, it) => (a[it.type] = (a[it.type] || 0) + 1, a), {});
       console.log(`[${list.id}] success - ${items.length} items (${Object.entries(byKind).map(([k, n]) => n + " " + k).join(", ")}), ${heldOut.length} held out`);
       consecutiveFailures = 0;
@@ -615,8 +742,8 @@ export async function main({ ids = idsArg, action = actionArg, deleteIds = delet
       run.finished_at = Date.now();
       run.movies_found = 0;
       run.error_message = e.message;
-      results.push({ catalog: list.id, error: e.message });
-      console.error(`[${list.id}] failed: ${e.message}`);
+      results.push({ catalog: list.id, name: list.name, type: list.type, listType: list.listType, error: e.message });
+      console.error(`[${list.name || list.id}] failed: ${e.message}`);
       consecutiveFailures++;
     }
     runs.push(run);
