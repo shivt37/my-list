@@ -99,6 +99,8 @@ jobs:
           INPUT_ACTION: ${{ steps.sanitize.outputs.action }}
           INPUT_DELETE_IDS: ${{ steps.sanitize.outputs.delete_ids }}
           INPUT_ORIGIN: ${{ steps.sanitize.outputs.origin }}
+          # Set repo variable MOCTALE_LOG=full to print one line per row.
+          MOCTALE_LOG: ${{ vars.MOCTALE_LOG }}
         run: |
           ARGS=()
           [ -n "${INPUT_IDS}" ] && ARGS+=("--ids=${INPUT_IDS}")
