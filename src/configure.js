@@ -1528,7 +1528,7 @@ function updateList(i, key, value) {
     if (f) f.value = l.maxPages;
   } else {
     // S4: closing the post-create URL-edit path for duplicate URLs.
-    if (key === 'url' && state.scraper.lists.some((other, j) => j !== i && other.url === value)) {
+    if (key === \'url\' && state.scraper.lists.some((other, j) => j !== i && other.url === value)) {
       setStatus('That listing URL is already added.', 'error');
       // UI-F13: snap the field back to the list's real URL - the rejected
       // duplicate previously stayed on screen looking like it was accepted.
@@ -1764,14 +1764,14 @@ function renderRt() {
 function updateRt(i, key, value) {
   const l = state.rt.lists[i];
   if (!l) return;
-  if (key === 'maxItems') {
+  if (key === \'maxItems\') {
     const n = parseInt(value, 10);
     l.maxItems = Number.isFinite(n) ? Math.min(200, Math.max(1, n)) : 100;
     // UI-F12 (mirrored from updateList): write the clamped value straight
     // back so the field never displays a rejected number.
     const f = document.querySelector('#rtcard-' + i + ' .max-pages');
     if (f) f.value = l.maxItems;
-  } else if (key === 'url') {
+  } else if (key === \'url\') {
     // S4 (mirrored from updateList): same chart URL into two lists =
     // duplicate catalog id. Block, snap the field back.
     if (state.rt.lists.some((other, j) => j !== i && other.url === value)) {
@@ -1935,13 +1935,17 @@ function renderMoctale() {
         '<span class="id-chip">' + escapeAttr(l.id) + '</span>' +
       '</div>' +
       '<div class="card-body">' +
-        '<div class="moct-src" title="' + escapeAttr(moctaleKindLabel(l)) + '">' + escapeAttr(moctaleKindLabel(l)) + '</div>' +
+        moctaleSourceField(i, l) +
+        '<select class="moct-type-select" data-moct-field="type" data-moct-i="' + i + '">' +
+          '<option value="movie"' + (l.type === 'movie' ? ' selected' : '') + '>Movie</option>' +
+          '<option value="series"' + (l.type === 'series' ? ' selected' : '') + '>Show</option>' +
+          '<option value="all"' + (l.type === 'all' ? ' selected' : '') + '>Both (2 catalogs)</option>' +
+        '</select>' +
         '<span class="moct-kind">' + escapeAttr(l.listType) + '</span>' +
-        '<span class="moct-kind">' + escapeAttr(moctaleTypeLabel(l.type)) + '</span>' +
         '<label class="pages-field">Items' +
-          '<input class="max-pages" type="number" min="0" max="200" value="' + l.maxItems + '" onchange="updateMoctale(' + i + ', \\\'maxItems\\\', this.value)" title="0 = all items">' +
+          '<input class="max-pages" type="number" min="0" max="200" value="' + l.maxItems + '" data-moct-field="maxItems" data-moct-i="' + i + '" title="0 = all items">' +
         '</label>' +
-        '<span class="body-actions">' +
+        '<span class="body-actions moct-actions">' +
           '<button class="btn-icon card-refresh" onclick="askSingleRefresh(' + i + ')" title="Refresh this list" aria-label="Refresh this list">' +
             '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>' +
           '</button>' +
@@ -2091,6 +2095,36 @@ async function confirmCreateMoct() {
   setStatus('List added. Press Save to keep it.', 'ok');
 }
 
+// Editable source, laid out like the scraper card's url-input. Link sections
+// get a monospace URL field; Explore a rail select; Schedule its scope. All
+// use data-moct-* attributes (one delegated listener) so no inline JS string
+// ever needs quoting inside this template literal.
+function moctaleSourceField(i, l) {
+  const f = l.filters || {};
+  if (l.listType === 'explore') {
+    const opts = MOCTALE_RAILS.map(function (r) {
+      return '<option' + (r === f.rail ? ' selected' : '') + '>' + escapeAttr(r) + '</option>';
+    }).join('');
+    return '<select class="moct-url-input" data-moct-field="rail" data-moct-i="' + i + '">' + opts + '</select>';
+  }
+  if (l.listType === 'schedule') {
+    const cur = f.scope || 'released';
+    const label = function (v) { return v === 'both' ? 'Today + Released' : v === 'today' ? 'Today' : 'Released'; };
+    const opts = ['released', 'today', 'both'].map(function (v) {
+      return '<option value="' + v + '"' + (cur === v ? ' selected' : '') + '>' + label(v) + '</option>';
+    }).join('');
+    return '<select class="moct-url-input" data-moct-field="scope" data-moct-i="' + i + '">' + opts + '</select>';
+  }
+  return '<input class="url-input moct-url-input" value="' + escapeAttr(l.url || '') + '" data-moct-field="url" data-moct-i="' + i + '" placeholder="https://www.moctale.in/…" spellcheck="false">';
+}
+
+// One delegated listener for every moctale card field.
+document.addEventListener('change', function (e) {
+  const el = e.target;
+  if (!el || !el.dataset || !el.dataset.moctField) return;
+  updateMoctale(Number(el.dataset.moctI), el.dataset.moctField, el.value);
+});
+
 function updateMoctale(i, key, value) {
   const l = state.moctale.lists[i];
   if (!l) return;
@@ -2099,9 +2133,40 @@ function updateMoctale(i, key, value) {
     l.maxItems = n === 0 ? 0 : (Number.isFinite(n) ? Math.min(200, Math.max(1, n)) : 100);
     const f = document.querySelector('#moctcard-' + i + ' .max-pages');
     if (f) f.value = l.maxItems;
-  } else {
-    l[key] = value;
+    return;
   }
+  if (key === 'type') {
+    l.type = value;
+    setStatus('Type set to ' + (value === 'all' ? 'Both (2 catalogs)' : value === 'series' ? 'Show' : 'Movie') + '. Press Save to keep it.', 'ok');
+    return;
+  }
+  if (key === 'url') {
+    const parsed = moctaleParseLink(value);
+    const ok = l.listType === 'franchise'
+      ? (parsed && parsed.kind === 'collection')
+      : (parsed && parsed.kind === l.listType);
+    if (!ok) {
+      setStatus('That link is not a ' + l.listType + ' link.', 'error');
+      const f = document.querySelector('#moctcard-' + i + ' .moct-url-input');
+      if (f) f.value = l.url || '';
+      return;
+    }
+    if (state.moctale.lists.some((o, j) => j !== i && o.url === value)) {
+      setStatus('That link is already added.', 'error');
+      const f = document.querySelector('#moctcard-' + i + ' .moct-url-input');
+      if (f) f.value = l.url || '';
+      return;
+    }
+    l.url = value;
+    setStatus('Link updated. Press Save to keep it.', 'ok');
+    return;
+  }
+  if (key === 'rail' || key === 'scope') {
+    l.filters = Object.assign({}, l.filters || {}, { [key]: value });
+    setStatus('Source updated. Press Save to keep it.', 'ok');
+    return;
+  }
+  l[key] = value;
 }
 function toggleMoctale(i) {
   const l = state.moctale.lists[i];
@@ -2259,14 +2324,14 @@ function renderTvstats() {
 function updateTvstats(i, key, value) {
   const l = state.tvstats.lists[i];
   if (!l) return;
-  if (key === 'maxItems') {
+  if (key === \'maxItems\') {
     const n = parseInt(value, 10);
     l.maxItems = Number.isFinite(n) ? Math.min(200, Math.max(1, n)) : 100;
     // UI-F12 (mirrored from updateList): write the clamped value straight
     // back so the field never displays a rejected number.
     const f = document.querySelector('#tscard-' + i + ' .max-pages');
     if (f) f.value = l.maxItems;
-  } else if (key === 'url') {
+  } else if (key === \'url\') {
     // S4 (mirrored from updateList): same chart URL into two lists =
     // duplicate catalog id. Block, snap the field back.
     if (state.tvstats.lists.some((other, j) => j !== i && other.url === value)) {
