@@ -13,7 +13,7 @@ import { handleClockWatchdog } from "./cron.js";
 export { Clock } from "./clock.js";
 import { buildManifest, handleCatalog, handleStatus, handleSaveConfig, handleExportConfig, handleTriggerRefresh, handleRunsPost, handleClockNext, handleTsFetch, handleTmdbSearch, handleTmdbPreviewDiscover, handleTmdbNetworkSearch, handleTmdbNetworkDetail, handleTmdbDetail, handleMdblistOfficialCatalog, configureResponse, CATALOG_RE, handleMoctaleLogin, handleMoctaleFetch } from "./routes.js";
 import { statusPageResponse } from "./status.js";
-import { checkSession, isPublic, isAdminPath, isAuthEnabled, handleLogin, handleLogout, loginPageHtml, pinMatches } from "./auth.js";
+import { checkSession, isPublic, isAdminPath, isAuthEnabled, handleLogin, handleLogout, loginPageHtml, pinMatches, rateLimitLogin } from "./auth.js";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -136,6 +136,10 @@ export default {
       if (isAuthEnabled(env) && !isPublic(pathname)) {
         const session = await checkSession(env, request);
         if (!session.ok) {
+          // PIN attempts are throttled exactly like /configure/login - an
+          // unthrottled PIN endpoint is a brute-force oracle for ADMIN_PIN.
+          const rl = await rateLimitLogin(env.STORE, request);
+          if (rl.blocked) return json({ error: "Too many attempts. Try again later." }, 429);
           const pin = String(request.headers.get("x-admin-pin") || "");
           if (!env.ADMIN_PIN || !(await pinMatches(env, pin))) {
             return json({ error: "PIN required." }, 401);

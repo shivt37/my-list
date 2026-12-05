@@ -183,7 +183,9 @@ export async function resolveRow(row, ctx) {
       try { crew = await ctx.tmdbCrew(e.mediaType, e.numericId); } catch { crew = null; }
       if (!crew) continue;                       // abstain
       const isSeries = e.mediaType === "tv";
-      const moNames = isSeries ? (row.creatorNames || row.crewNames) : (row.directorNames || row.crewNames);
+      // [] is truthy: fall back to crewNames only when the role list is EMPTY.
+      const pick = (primary, fallback) => (primary && primary.length ? primary : (fallback || []));
+      const moNames = isSeries ? pick(row.creatorNames, row.crewNames) : pick(row.directorNames, row.crewNames);
       const tmNames = isSeries ? crew.creators.concat(crew.directors) : crew.directors;
       if (moNames.length && tmNames.length) {
         if (!crewAgree(moNames, tmNames)) { e.vetoed = true; continue; }

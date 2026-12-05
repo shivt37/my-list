@@ -13,12 +13,13 @@ Runs on GitHub Actions, writes `data/moctale_<id>.json`, served via GitHub Pages
 3. Resolves every row to an IMDb id (RT-style 2-of-3 vote + gates), or a `tmdb:` fallback.
 4. Writes `data/moctale_<id>.json` and POSTs a run record to the worker.
 
-**It never guesses.** An unresolved row is held out; >10% held out aborts the list and the
-previous data file is kept.
+**It never guesses.** An unresolved row is held out; the list aborts only when **more than 10% AND at least
+5 rows** are held out (a 6-row list with one genuinely ambiguous title keeps publishing).
 
 ## The six list types
 
-One config row drives one list. A row with `type: "all"` writes **two** Stremio catalogs
+One config row drives one list. (No list is seeded into an existing config — add
+one from the picker.) A row with `type: "all"` writes **two** Stremio catalogs
 (`<id>_m` movie, `<id>_s` series) because the Stremio protocol has no "all" type.
 
 | listType | UI | Endpoint(s) | Notes |
@@ -82,7 +83,8 @@ identical discipline to `rt.mjs`.
 | IMDb suggestion | `v3.sg.media-imdb.com/suggestion/x/<q>.json` |
 | Cinemeta | `v3-cinemeta.strem.io/catalog/<type>/top/search=<q>.json` |
 
-Each agreeing source adds 10 to an id. **One vote per (source, id)** — a source returning the
+Each agreeing source adds 10 to an id — but only on an **exact full-title** match;
+a de-articled alias or a title drift is a weak 1 and can never win alone. **One vote per (source, id)** — a source returning the
 same id three times cannot outvote two independent sources. A tie at the top → `null`.
 
 ### 2. Title matching is exact, with additive aliases
@@ -193,7 +195,7 @@ browser-like fetch to moctale. If httpcloak ever fails to load, `proxyJson` fall
 | workflow | trigger | what it does |
 |---|---|---|
 | `moctale.yml` | Clock DO (daily) / manual | `scripts/moctale.mjs` — read lists through the worker, resolve ids, write `data/moctale_*.json`, POST run records. No browser, no Turnstile. |
-| `moctale-login.yml` | GitHub cron `17 3 */25 * *` / manual | `scripts/moctale-login.mjs` — starts the vendored solver headless under xvfb, logs in inside a real browser, pushes the fresh `auth_token` to the worker KV. |
+| `moctale-login.yml` | GitHub cron `17 3 */25 * *` / manual | `scripts/moctale-login.mjs` — starts the vendored solver **headed under xvfb** (headless cannot pass Turnstile), logs in inside a real browser, pushes the fresh `auth_token` to the worker KV. |
 
 The scrape job never logs in and the login job never scrapes. They share only the token in KV.
 

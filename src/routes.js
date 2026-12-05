@@ -1249,6 +1249,8 @@ async function liveCatalogIdsFor(store, runsKey) {
   for (const l of cfg.tmdb.lists) addIf(tmdbCatalogId(l));
   for (const l of cfg.tvstats.lists) addIf(l.id);
   for (const l of cfg.rt.lists) addIf(l.id);
+  // moctale type=all rows write _m/_s catalogs - include all three ids.
+  for (const l of cfg.moctale.lists) { addIf(l.id); addIf(l.id + "_m"); addIf(l.id + "_s"); }
   return ids;
 }
 

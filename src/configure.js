@@ -246,7 +246,7 @@ export function buildConfigurePage(origin, config, opts = {}) {
   .moct-create { flex-direction: column; align-items: stretch; }
   .moct-sections { display: flex; flex-wrap: wrap; gap: 6px; }
   .moct-sec { background: transparent; border: 1px solid #252833; color: var(--muted); border-radius: 6px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
-  .moct-sec.active { border-color: var(--accent); color: var(--accent); background: rgba(6, 182, 212, .12); }
+  .moct-sec.active { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
   .moct-secdesc { font-size: 11px; color: var(--muted); line-height: 1.5; }
   .moct-link-field { flex-basis: 100%; }
   .moct-src { flex-basis: 100%; font-family: ui-monospace, monospace; font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1645,7 +1645,7 @@ function rerenderActive() { if (activeModule === 'simkl') renderSimkl(); else if
 // delete) on the open-rename card required two clicks to use.
 document.addEventListener('pointerdown', (e) => {
   if (listNameEditIndex < 0) return;
-  const wrap = document.querySelector('#card-' + listNameEditIndex + ' .name-wrap, #ocard-' + listNameEditIndex + ' .name-wrap, #socard-' + listNameEditIndex + ' .name-wrap');
+  const wrap = document.querySelector('#card-' + listNameEditIndex + ' .name-wrap, #ocard-' + listNameEditIndex + ' .name-wrap, #socard-' + listNameEditIndex + ' .name-wrap, #moctcard-' + listNameEditIndex + ' .name-wrap');
   if (wrap && wrap.contains(e.target)) return;
   const el = document.getElementById('nameInput-' + listNameEditIndex);
   if (el && !el.contains(e.target)) saveName(listNameEditIndex);
@@ -1917,7 +1917,9 @@ function moctaleKindLabel(l) {
   if (k === 'schedule') {
     const f = l.filters || {};
     const scope = f.scope === 'both' ? 'Today + Released' : f.scope === 'today' ? 'Today' : 'Released';
-    return scope + ' · films ' + (f.films || 'both') + ' · shows ' + (f.shows || 'both');
+    const FILMS = { theatre: 'In Theatres', ott: 'On OTT', both: 'Theatres + OTT' };
+    const SHOWS = { new_show: 'New Show', new_season: 'New Season', both: 'New Show + Season' };
+    return scope + ' · ' + (FILMS[f.films] || FILMS.both) + ' · ' + (SHOWS[f.shows] || SHOWS.both);
   }
   return (l.url || '').replace('https://www.moctale.in', '');
 }
@@ -2032,6 +2034,9 @@ function hideCreateMoct() {
   const b = document.getElementById('createMoctBtn'), r = document.getElementById('createMoctRow');
   if (r) r.style.display = 'none';
   if (b) b.style.display = '';
+  // Empty tab: there is no Add button to restore, so Cancel would leave the
+  // tab with nothing to click. Re-render, which re-opens the empty form.
+  else if (!(state.moctale && state.moctale.lists.length)) renderMoctale();
 }
 // Client mirror of the server parser (src/config.js). Same allowlist.
 function moctaleParseLink(raw) {
@@ -2506,7 +2511,9 @@ function closeRefreshOneConfirm() { document.getElementById('refreshOneDlg').clo
 
 async function performSingleRefresh(i) {
   const m = activeModule;
-  const list = m === 'official' ? state.official.lists[i] : m === 'simkl' ? state.simkl.lists[i] : m === 'tmdb' ? state.tmdb.lists[i] : m === 'tvstats' ? state.tvstats.lists[i] : m === 'rt' ? state.rt.lists[i] : state.scraper.lists[i];
+  // Mirrors askSingleRefresh - every module needs its own arm, or the
+  // Moctale tab reads the SCRAPER array and 404s ("Unknown Moctale list").
+  const list = m === 'official' ? state.official.lists[i] : m === 'simkl' ? state.simkl.lists[i] : m === 'tmdb' ? state.tmdb.lists[i] : m === 'tvstats' ? state.tvstats.lists[i] : m === 'rt' ? state.rt.lists[i] : m === 'moctale' ? state.moctale.lists[i] : state.scraper.lists[i];
   if (!list) return;
   const cardSel = (m === 'official' ? '#ocard-' + i : m === 'simkl' ? '#socard-' + i : m === 'tmdb' ? '#tcard-' + i : m === 'tvstats' ? '#tscard-' + i : m === 'rt' ? '#rtcard-' + i : m === 'moctale' ? '#moctcard-' + i : '#card-' + i) + ' .card-refresh';
   const btn = document.querySelector(cardSel);
@@ -3768,7 +3775,7 @@ async function saveAll() {
 // focus-return to the invoker natively - the QW4/QW5 stopgaps are deleted.
 function openRefreshConfirm() {
   const m = activeModule;
-  const enabledCount = (m === 'official' ? state.official.lists : m === 'simkl' ? state.simkl.lists : m === 'tmdb' ? state.tmdb.lists : m === 'tvstats' ? state.tvstats.lists : m === 'rt' ? state.rt.lists : state.scraper.lists)
+  const enabledCount = (m === 'official' ? state.official.lists : m === 'simkl' ? state.simkl.lists : m === 'tmdb' ? state.tmdb.lists : m === 'tvstats' ? state.tvstats.lists : m === 'rt' ? state.rt.lists : m === 'moctale' ? state.moctale.lists : state.scraper.lists)
     .filter((l) => l.enabled).length;
   document.getElementById('refreshAllTitle').textContent = 'Refresh all lists?';
   const timing = m === 'simkl' ? 'a few seconds each'

@@ -364,6 +364,12 @@ export function makeCtx() {
           if (!/^tt\d+$/.test(d.id || "")) continue;
           const y = Number(d.y) || null;
           if (year && y && Math.abs(y - year) > 1) continue;
+          // EXACT-ONLY for a strong vote (RT's rule). A suggestion whose title
+          // merely contains the query ("Train Dreams" for "Train") must not
+          // count 10 - it can only corroborate as a weak 1.
+          const fullName = titleKeys(d.l || "")[0];
+          const exact = keys.includes(fullName);
+          if (!exact) continue;
           out.push({ id: d.id, title: d.l, year: y, kind: d.qid || d.q || "" });
         }
         if (out.length) break;
@@ -409,6 +415,9 @@ export function makeCtx() {
           if (!/^tt\d+$/.test(id || "")) continue;
           const y = Number(String(m.releaseInfo || m.year || "").match(/\d{4}/)?.[0]) || null;
           if (year && y && Math.abs(y - year) > 1) continue;
+          // EXACT-ONLY: a search result whose name is not the queried title is
+          // not evidence (Cinemeta's top-8 is popularity-ranked, not exact).
+          if (!keys.includes(titleKeys(m.name || "")[0])) continue;
           out.push({ id, name: m.name, year: y });
         }
         if (out.length) break;
@@ -550,7 +559,7 @@ export async function main({ ids = idsArg, action = actionArg, deleteIds = delet
     const startedAt = Date.now();
     const run = {
       catalog_id: list.id, started_at: startedAt, status: "failed",
-      triggered_by: process.env.GITHUB_EVENT_NAME === "schedule" ? "scheduled" : "manual",
+      triggered_by: (process.env.INPUT_ORIGIN === "cron" || process.env.GITHUB_EVENT_NAME === "schedule") ? "scheduled" : "manual",
     };
     try {
       console.log(`[list] ${list.name} (${list.listType})`);
