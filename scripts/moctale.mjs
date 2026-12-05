@@ -41,6 +41,9 @@ const actionArg = arg("action") || "generate";
 const deleteIdsArg = arg("delete_ids");
 const DRY = process.argv.includes("--dry");
 const SELFTEST = process.argv.includes("--selftest");
+// MOCTALE_LOG=full prints one line per row (cached + resolved); the default
+// prints only rows that need attention, like rt's clean-rows-are-silent rule.
+const LOG_FULL = String(process.env.MOCTALE_LOG || "").toLowerCase() === "full";
 
 // ── worker proxy ──
 // Every moctale read goes through the worker: it holds the session cookie,
@@ -435,10 +438,11 @@ export async function resolveOne(row, cache, ctx, log = () => {}) {
   if (hit && hit.v === 1 && (hit.imdb || hit.tmdb)) {
     // re-validate: the row must still describe the same work
     if ((hit.title || "") === (row.name || "") && Number(hit.year) === Number(row.year)) {
-      log(`  [cached] ${slug}: ${hit.imdb || "tmdb:" + hit.tmdb} (0 requests)`);
       return itemFor(row, hit.imdb ? { imdb: hit.imdb, tmdb: hit.tmdb, kind: hit.kind } : { imdb: null, tmdb: hit.tmdb, kind: hit.kind });
     }
     log(`  [cache-stale] ${slug}: cached ${hit.imdb || "tmdb:" + hit.tmdb} no longer matches "${row.name}" ${row.year} - re-resolving`);
+  } else if (hit && hit.v === 1 && (hit.imdb || hit.tmdb) && LOG_FULL) {
+    log(`  [cached] ${slug}: ${hit.imdb || "tmdb:" + hit.tmdb} (0 requests)`);
   }
   // Cache RESOLVED ids only. A miss is retried on the next run: a transient
   // TMDB blip or a title that gains an IMDb id later must not be remembered
@@ -575,7 +579,7 @@ export async function main({ ids = idsArg, action = actionArg, deleteIds = delet
       const heldOut = [];
       for (let i = 0; i < rows.length; i++) {
         try {
-          const it = await resolveOne(rows[i], cache, ctx, (m) => console.log(m));
+          const it = await resolveOne(rows[i], cache, ctx, (m) => { if (LOG_FULL || !/\[cached\]/.test(m)) console.log(m); });
           if (it) items.push(it); else heldOut.push(rows[i].slug);
         } catch (e) {
           heldOut.push(`${rows[i].slug} (${e.message})`);
@@ -605,7 +609,8 @@ export async function main({ ids = idsArg, action = actionArg, deleteIds = delet
       run.finished_at = Date.now();
       run.movies_found = items.length;
       results.push({ catalog: list.id, moviesFound: items.length });
-      console.log(`[${list.id}] success - ${items.length} items, ${heldOut.length} held out`);
+      const byKind = items.reduce((a, it) => (a[it.type] = (a[it.type] || 0) + 1, a), {});
+      console.log(`[${list.id}] success - ${items.length} items (${Object.entries(byKind).map(([k, n]) => n + " " + k).join(", ")}), ${heldOut.length} held out`);
       consecutiveFailures = 0;
     } catch (e) {
       run.finished_at = Date.now();
