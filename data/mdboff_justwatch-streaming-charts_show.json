@@ -2,7 +2,7 @@
   "catalog_id": "mdboff_justwatch-streaming-charts_show",
   "name": "JustWatch Streaming Charts Movies & Shows",
   "type": "series",
-  "scraped_at": 1796385715031,
+  "scraped_at": 1796428949740,
   "items": [
     {
       "imdb_id": "tt18224594",
@@ -1029,14 +1029,6 @@
       "poster": "https://image.tmdb.org/t/p/w200/xWlhMOzRxUpu4uzkWcDQOaESCE.jpg"
     },
     {
-      "imdb_id": "tt50200724",
-      "type": "series",
-      "title": "Billy Bob Thornton Presents: The Mayflower",
-      "year": 2026,
-      "release_date": "2026-11-23",
-      "poster": "https://image.tmdb.org/t/p/w200/8FmRsbTc3xvGseXeh9DLRWakCSZ.jpg"
-    },
-    {
       "imdb_id": "tt1442437",
       "type": "series",
       "title": "Modern Family",
@@ -1115,6 +1107,14 @@
       "year": 2014,
       "release_date": "2014-01-12",
       "poster": "https://image.tmdb.org/t/p/w200/cuV2O5ZyDLHSOWzg3nLVljp1ubw.jpg"
+    },
+    {
+      "imdb_id": "tt50200724",
+      "type": "series",
+      "title": "Billy Bob Thornton Presents: The Mayflower",
+      "year": 2026,
+      "release_date": "2026-11-23",
+      "poster": "https://image.tmdb.org/t/p/w200/8FmRsbTc3xvGseXeh9DLRWakCSZ.jpg"
     },
     {
       "imdb_id": "tt2531336",
