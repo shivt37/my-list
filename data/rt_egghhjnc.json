@@ -2,7 +2,7 @@
   "catalog_id": "rt_egghhjnc",
   "name": "Today's Most Popular Shows on Rotten Tomatoes",
   "type": "series",
-  "scraped_at": 1796346037029,
+  "scraped_at": 1796432427628,
   "items": [
     {
       "id": "tt18224594",
@@ -19,11 +19,11 @@
       "releaseInfo": "2026-11-11"
     },
     {
-      "id": "tt7631058",
+      "id": "tt37433759",
       "type": "series",
-      "name": "The Lord of the Rings: The Rings of Power",
-      "poster": "https://resizing.flixster.com/Njc1wi8WgXh2uhJ6nx-6XPBgo_Q=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvM2M3YzNlMDItYmQ1Yy00NGIzLWEwYzctZDc3MDlmMWZmZDhhLmpwZw==",
-      "releaseInfo": "2022-09-01"
+      "name": "Trinity",
+      "poster": "https://resizing.flixster.com/v6mXpM3baVvtK2bllsHmstj_pjg=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvZGMzNGJkOTAtMTFmNS00MDdhLTllYTAtNWE5MzlhMjljNTRiLmpwZw==",
+      "releaseInfo": "2026-12-01"
     },
     {
       "id": "tt31038430",
@@ -33,11 +33,11 @@
       "releaseInfo": "2025-07-21"
     },
     {
-      "id": "tt37433759",
+      "id": "tt7631058",
       "type": "series",
-      "name": "Trinity",
-      "poster": "https://resizing.flixster.com/v6mXpM3baVvtK2bllsHmstj_pjg=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvZGMzNGJkOTAtMTFmNS00MDdhLTllYTAtNWE5MzlhMjljNTRiLmpwZw==",
-      "releaseInfo": "2026-12-01"
+      "name": "The Lord of the Rings: The Rings of Power",
+      "poster": "https://resizing.flixster.com/Njc1wi8WgXh2uhJ6nx-6XPBgo_Q=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvM2M3YzNlMDItYmQ1Yy00NGIzLWEwYzctZDc3MDlmMWZmZDhhLmpwZw==",
+      "releaseInfo": "2022-09-01"
     },
     {
       "id": "tt26598805",
@@ -45,6 +45,13 @@
       "name": "Nocturne",
       "poster": "https://resizing.flixster.com/QmHAF4Pb91YC5pxTQn4_H7MP1OQ=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvZmU3NzIxZTMtMWFjOC00NTRjLWJiNmQtNTg2OTlhODA2ZWJkLnBuZw==",
       "releaseInfo": "2026-10-29"
+    },
+    {
+      "id": "tt15203646",
+      "type": "series",
+      "name": "Bad Monkey",
+      "poster": "https://resizing.flixster.com/KK6_yjnbOHLEWO1_3tCurgHon4w=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvNTBkNGQzNWItNmEyMS00ZDhkLWI1Y2QtZDAxNTg4ODYyMDA1LnBuZw==",
+      "releaseInfo": "2024-08-13"
     },
     {
       "id": "tt36786185",
@@ -75,18 +82,11 @@
       "releaseInfo": "2026-11-12"
     },
     {
-      "id": "tt15203646",
+      "id": "tt36475261",
       "type": "series",
-      "name": "Bad Monkey",
-      "poster": "https://resizing.flixster.com/KK6_yjnbOHLEWO1_3tCurgHon4w=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvNTBkNGQzNWItNmEyMS00ZDhkLWI1Y2QtZDAxNTg4ODYyMDA1LnBuZw==",
-      "releaseInfo": "2024-08-13"
-    },
-    {
-      "id": "tt32375763",
-      "type": "series",
-      "name": "12 12 12",
-      "poster": "https://resizing.flixster.com/IfgYdHmUUBXQv64pZANVg6hPXeI=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvZjUzMjBlMTgtMjI3Yy00NzI0LTlmZmYtNTc4NDQ1YmQwMjk3LnBuZw==",
-      "releaseInfo": "2026-11-12"
+      "name": "Pride and Prejudice",
+      "poster": "https://resizing.flixster.com/g1zVXlsnYlSUl1iTs5AqN6IpYWc=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvYzQ5Njg1ZTQtYzEwNi00Yzc1LWFjYjAtN2FjMWU3NzExZjYwLmpwZw==",
+      "releaseInfo": "2026-12-03"
     },
     {
       "id": "tt21952924",
@@ -96,11 +96,25 @@
       "releaseInfo": "2026-10-20"
     },
     {
+      "id": "tt32375763",
+      "type": "series",
+      "name": "12 12 12",
+      "poster": "https://resizing.flixster.com/IfgYdHmUUBXQv64pZANVg6hPXeI=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvZjUzMjBlMTgtMjI3Yy00NzI0LTlmZmYtNTc4NDQ1YmQwMjk3LnBuZw==",
+      "releaseInfo": "2026-11-12"
+    },
+    {
       "id": "tt11041332",
       "type": "series",
       "name": "Yellowjackets",
       "poster": "https://resizing.flixster.com/HFC3tGB1ElYpM9aHGWufgVMAmVw=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvNDJjOTcxMzUtYjE4YS00MDY2LWFmYWYtMTU2ODY1NWI1ODJlLmpwZw==",
       "releaseInfo": "2021-11-14"
+    },
+    {
+      "id": "tt43613803",
+      "type": "series",
+      "name": "Fool Night",
+      "poster": "https://resizing.flixster.com/sYlMNDY6o2oqcaokvzHErzOy9RQ=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvZDk3M2MzMDktZDQxOC00OGE4LTg1M2EtZThmYjcwYzYwMDU4LmpwZw==",
+      "releaseInfo": "2026-11-26"
     },
     {
       "id": "tt9813792",
@@ -117,18 +131,18 @@
       "releaseInfo": "2021-06-06"
     },
     {
+      "id": "tt43728785",
+      "type": "series",
+      "name": "Collect & Praise",
+      "poster": "https://resizing.flixster.com/XYSNlY9bgJf1S6rPz8He1L2Fe4Y=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvYzUyZGIzM2ItOGY0MS00Njg2LWJmNmYtM2I1N2MyY2E0OTA5LmpwZw==",
+      "releaseInfo": "2026-12-01"
+    },
+    {
       "id": "tt12324366",
       "type": "series",
       "name": "Percy Jackson and the Olympians",
       "poster": "https://resizing.flixster.com/oWwlqDkdwBdh9j24XDy2l53TILo=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvZDMzMGQ3ODgtM2UxYi00YWMxLTk2NDgtNWI5NWE2NmQzYWRlLmpwZw==",
       "releaseInfo": "2023-12-19"
-    },
-    {
-      "id": "tt43613803",
-      "type": "series",
-      "name": "Fool Night",
-      "poster": "https://resizing.flixster.com/sYlMNDY6o2oqcaokvzHErzOy9RQ=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvZDk3M2MzMDktZDQxOC00OGE4LTg1M2EtZThmYjcwYzYwMDU4LmpwZw==",
-      "releaseInfo": "2026-11-26"
     },
     {
       "id": "tt11743610",
@@ -145,25 +159,11 @@
       "releaseInfo": "2025-07-13"
     },
     {
-      "id": "tt43728785",
-      "type": "series",
-      "name": "Collect & Praise",
-      "poster": "https://resizing.flixster.com/XYSNlY9bgJf1S6rPz8He1L2Fe4Y=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvYzUyZGIzM2ItOGY0MS00Njg2LWJmNmYtM2I1N2MyY2E0OTA5LmpwZw==",
-      "releaseInfo": "2026-12-01"
-    },
-    {
       "id": "tt23112594",
       "type": "series",
       "name": "VisionQuest",
       "poster": "https://resizing.flixster.com/R2c-hSJpIDhifCMsLn-s8VEGtZc=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvYjU5ZjEwNzQtYTJhMC00YjkyLTlkNTAtZjVhNWQ1OGU5MGI5LmpwZw==",
       "releaseInfo": "2026-10-13"
-    },
-    {
-      "id": "tt36475261",
-      "type": "series",
-      "name": "Pride and Prejudice",
-      "poster": "https://resizing.flixster.com/g1zVXlsnYlSUl1iTs5AqN6IpYWc=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvYzQ5Njg1ZTQtYzEwNi00Yzc1LWFjYjAtN2FjMWU3NzExZjYwLmpwZw==",
-      "releaseInfo": "2026-12-03"
     },
     {
       "id": "tt21097264",
@@ -180,11 +180,11 @@
       "releaseInfo": "2025-03-30"
     },
     {
-      "id": "tt33004920",
+      "id": "tt48343927",
       "type": "series",
-      "name": "The Trials of Karen Read",
-      "poster": "https://resizing.flixster.com/AeAIrjbMHzzRkewr4UC_Q4UiwcU=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvNTAyNmU2ZDUtMGNmNS00M2Y0LThkMmUtMGE3YjdmNGJkZGQ4LmpwZw==",
-      "releaseInfo": "2026-11-23"
+      "name": "The Boy Who Stole Billions?",
+      "poster": "https://resizing.flixster.com/nOFaWHwOvG_etxl1_RiON2wH3R0=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvYjkyY2EzM2MtYmI0MC00OWQ5LWE5NDctODdlNWExM2VjNTNhLmpwZw==",
+      "releaseInfo": "2026-11-30"
     },
     {
       "id": "tt37972251",
@@ -201,11 +201,11 @@
       "releaseInfo": "2025-09-23"
     },
     {
-      "id": "tt39325975",
+      "id": "tt33004920",
       "type": "series",
-      "name": "The Remarried Empress",
-      "poster": "https://resizing.flixster.com/AyIR_nK3EorB0QJgoaHCYW_ArGg=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvNmNjZTU3NDctYzIzNC00YTY3LWE5MzItMDAzNjg1NzQyYTgwLnBuZw==",
-      "releaseInfo": "2026-11-03"
+      "name": "The Trials of Karen Read",
+      "poster": "https://resizing.flixster.com/AeAIrjbMHzzRkewr4UC_Q4UiwcU=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvNTAyNmU2ZDUtMGNmNS00M2Y0LThkMmUtMGE3YjdmNGJkZGQ4LmpwZw==",
+      "releaseInfo": "2026-11-23"
     },
     {
       "id": "tt39980704",
@@ -215,18 +215,11 @@
       "releaseInfo": "2026-10-23"
     },
     {
-      "id": "tt48343927",
+      "id": "tt39325975",
       "type": "series",
-      "name": "The Boy Who Stole Billions?",
-      "poster": "https://resizing.flixster.com/nOFaWHwOvG_etxl1_RiON2wH3R0=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvYjkyY2EzM2MtYmI0MC00OWQ5LWE5NDctODdlNWExM2VjNTNhLmpwZw==",
-      "releaseInfo": "2026-11-30"
-    },
-    {
-      "id": "tt11212276",
-      "type": "series",
-      "name": "The Sex Lives of College Girls",
-      "poster": "https://resizing.flixster.com/5EU3vFUWqBZtFoNsnOCBGxyktM4=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvMjNjZTNjOGYtNDc2MC00YjY4LWE2ZmYtZGVlYjk4NTBmNGY2LmpwZw==",
-      "releaseInfo": "2021-11-18"
+      "name": "The Remarried Empress",
+      "poster": "https://resizing.flixster.com/AyIR_nK3EorB0QJgoaHCYW_ArGg=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvNmNjZTU3NDctYzIzNC00YTY3LWE5MzItMDAzNjg1NzQyYTgwLnBuZw==",
+      "releaseInfo": "2026-11-03"
     },
     {
       "id": "tt31710249",
@@ -236,18 +229,18 @@
       "releaseInfo": "2025-06-03"
     },
     {
+      "id": "tt11212276",
+      "type": "series",
+      "name": "The Sex Lives of College Girls",
+      "poster": "https://resizing.flixster.com/5EU3vFUWqBZtFoNsnOCBGxyktM4=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvMjNjZTNjOGYtNDc2MC00YjY4LWE2ZmYtZGVlYjk4NTBmNGY2LmpwZw==",
+      "releaseInfo": "2021-11-18"
+    },
+    {
       "id": "tt11218290",
       "type": "series",
       "name": "Sweetpea",
       "poster": "https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p28229774_b_v11_ak.jpg",
       "releaseInfo": "2024-10-10"
-    },
-    {
-      "id": "tt44079238",
-      "type": "series",
-      "name": "The Law of Beasts",
-      "poster": "https://resizing.flixster.com/NAKI3LTMJ0XM_lDF9Cj8x3gvcEA=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvODkwYTkwZWEtNGRiMS00Yzk0LWJlM2UtNDM4YmIxOGUxYzZlLmpwZw==",
-      "releaseInfo": "2026-11-18"
     },
     {
       "id": "tt5875444",
@@ -278,11 +271,11 @@
       "releaseInfo": "2026-10-08"
     },
     {
-      "id": "tt13406094",
+      "id": "tt44079238",
       "type": "series",
-      "name": "The White Lotus",
-      "poster": "https://resizing.flixster.com/JLcQZZw-D8vYkMF6A4QDvOCkyzY=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvM2NjMDdiZmEtM2U4Yi00ZDc2LTljYWYtM2VlNDhiZjhmMDUzLmpwZw==",
-      "releaseInfo": "2021-07-11"
+      "name": "The Law of Beasts",
+      "poster": "https://resizing.flixster.com/NAKI3LTMJ0XM_lDF9Cj8x3gvcEA=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvODkwYTkwZWEtNGRiMS00Yzk0LWJlM2UtNDM4YmIxOGUxYzZlLmpwZw==",
+      "releaseInfo": "2026-11-18"
     },
     {
       "id": "tt2183404",
@@ -292,13 +285,6 @@
       "releaseInfo": "2013-04-22"
     },
     {
-      "id": "tt10166622",
-      "type": "series",
-      "name": "The Dropout",
-      "poster": "https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p21592403_b_v13_ab.jpg",
-      "releaseInfo": "2022-03-03"
-    },
-    {
       "id": "tt30291387",
       "type": "series",
       "name": "All's Fair",
@@ -306,18 +292,39 @@
       "releaseInfo": "2025-11-04"
     },
     {
-      "id": "tt32477632",
+      "id": "tt13406094",
       "type": "series",
-      "name": "Secret Service",
-      "poster": "https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p32910466_b_v12_ad.jpg",
-      "releaseInfo": "2026-04-27"
+      "name": "The White Lotus",
+      "poster": "https://resizing.flixster.com/JLcQZZw-D8vYkMF6A4QDvOCkyzY=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvM2NjMDdiZmEtM2U4Yi00ZDc2LTljYWYtM2VlNDhiZjhmMDUzLmpwZw==",
+      "releaseInfo": "2021-07-11"
     },
     {
-      "id": "tt11540908",
+      "id": "tt10166622",
       "type": "series",
-      "name": "Carrie",
-      "poster": "https://resizing.flixster.com/6EXqb_lHbu1WgXvPDmycD84DZf4=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvMGZlYjY2MTMtNTQ4Zi00MGYwLWI3YzYtZmI2YTRmMDYwYWQ3LmpwZw==",
-      "releaseInfo": "2026-10-07"
+      "name": "The Dropout",
+      "poster": "https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p21592403_b_v13_ab.jpg",
+      "releaseInfo": "2022-03-03"
+    },
+    {
+      "id": "tt9340526",
+      "type": "series",
+      "name": "P-Valley",
+      "poster": "https://resizing.flixster.com/F9Qit-woKmho_OsEZ5FcIbpTtf8=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvMzRhNzkwNWQtYWZlOS00YTFlLTlmZDMtNjViNjIxM2ExOTExLmpwZw==",
+      "releaseInfo": "2020-07-12"
+    },
+    {
+      "id": "tt33546863",
+      "type": "series",
+      "name": "Off Campus",
+      "poster": "https://resizing.flixster.com/inpgeCBpCV7ApS_9IafpZBTqU8Q=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvOWRiNDFlNDQtMGI0Mi00MmY5LWIzMDMtMmY5YTBhMTk5NWMwLmpwZw==",
+      "releaseInfo": "2026-05-13"
+    },
+    {
+      "id": "tt6151526",
+      "type": "series",
+      "name": "The Rainmaker",
+      "poster": "https://resizing.flixster.com/UdOh6vSqafVyq0uk0vlFx7iXmSI=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvMzJhZTIzYzEtNjZiZC00Y2NmLWIyMmMtYjUxOTUwMDViMWM1LmpwZw==",
+      "releaseInfo": "2025-08-15"
     },
     {
       "id": "tt17491088",
@@ -334,32 +341,11 @@
       "releaseInfo": "2020-08-14"
     },
     {
-      "id": "tt35663090",
-      "type": "series",
-      "name": "A Body in the Snow: The Trial of Karen Read",
-      "poster": "https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p29570660_b_v12_af.jpg",
-      "releaseInfo": "2025-03-17"
-    },
-    {
-      "id": "tt6151526",
-      "type": "series",
-      "name": "The Rainmaker",
-      "poster": "https://resizing.flixster.com/UdOh6vSqafVyq0uk0vlFx7iXmSI=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvMzJhZTIzYzEtNjZiZC00Y2NmLWIyMmMtYjUxOTUwMDViMWM1LmpwZw==",
-      "releaseInfo": "2025-08-15"
-    },
-    {
       "id": "tt21906238",
       "type": "series",
       "name": "Rivals",
       "poster": "https://resizing.flixster.com/LXSXGuN6MYc4FSerfHo40pXije0=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvMWNmMDBkMTctNTUzZS00NjM0LThmMDItMjAzNWRiOTFmYmFiLmpwZw==",
       "releaseInfo": "2024-10-18"
-    },
-    {
-      "id": "tt33546863",
-      "type": "series",
-      "name": "Off Campus",
-      "poster": "https://resizing.flixster.com/inpgeCBpCV7ApS_9IafpZBTqU8Q=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvOWRiNDFlNDQtMGI0Mi00MmY5LWIzMDMtMmY5YTBhMTk5NWMwLmpwZw==",
-      "releaseInfo": "2026-05-13"
     },
     {
       "id": "tt4406178",
@@ -369,6 +355,13 @@
       "releaseInfo": "2022-01-24"
     },
     {
+      "id": "tt11540908",
+      "type": "series",
+      "name": "Carrie",
+      "poster": "https://resizing.flixster.com/6EXqb_lHbu1WgXvPDmycD84DZf4=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvMGZlYjY2MTMtNTQ4Zi00MGYwLWI3YzYtZmI2YTRmMDYwYWQ3LmpwZw==",
+      "releaseInfo": "2026-10-07"
+    },
+    {
       "id": "tt36849871",
       "type": "series",
       "name": "Marshals",
@@ -376,11 +369,18 @@
       "releaseInfo": "2026-03-01"
     },
     {
-      "id": "tt9340526",
+      "id": "tt35663090",
       "type": "series",
-      "name": "P-Valley",
-      "poster": "https://resizing.flixster.com/F9Qit-woKmho_OsEZ5FcIbpTtf8=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvMzRhNzkwNWQtYWZlOS00YTFlLTlmZDMtNjViNjIxM2ExOTExLmpwZw==",
-      "releaseInfo": "2020-07-12"
+      "name": "A Body in the Snow: The Trial of Karen Read",
+      "poster": "https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p29570660_b_v12_af.jpg",
+      "releaseInfo": "2025-03-17"
+    },
+    {
+      "id": "tt32477632",
+      "type": "series",
+      "name": "Secret Service",
+      "poster": "https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p32910466_b_v12_ad.jpg",
+      "releaseInfo": "2026-04-27"
     },
     {
       "id": "tt2531336",
@@ -397,27 +397,6 @@
       "releaseInfo": "2022-09-13"
     },
     {
-      "id": "tt38336631",
-      "type": "series",
-      "name": "The Blue Road",
-      "poster": "https://resizing.flixster.com/_FrfNnY4IHkEDTwBbLM3rht7FSY=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvYjllYjU4ZjQtYjA1My00OTU5LTgxZTMtYjRkZDU3YzVlYWNhLmpwZw==",
-      "releaseInfo": "2026-11-20"
-    },
-    {
-      "id": "tt35854736",
-      "type": "series",
-      "name": "Avatar: Seven Havens",
-      "poster": "https://resizing.flixster.com/F0UZz0n0WnxTQPO75m1Pn4WdlvI=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvYjhlN2ZjNTUtZDAzMC00NDBmLWFlMmEtODk0MjdjOThmOTlmLmpwZw==",
-      "releaseInfo": "2026-10-09"
-    },
-    {
-      "id": "tt50289581",
-      "type": "series",
-      "name": "Andrew Tate: Toxic Empire",
-      "poster": "https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p34523188_b_v12_aa.jpg",
-      "releaseInfo": "2026-11-25"
-    },
-    {
       "id": "tt33265765",
       "type": "series",
       "name": "Legends",
@@ -432,11 +411,25 @@
       "releaseInfo": "2024-03-07"
     },
     {
-      "id": "tt30051064",
+      "id": "tt50289581",
       "type": "series",
-      "name": "American Hostage",
-      "poster": "https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p25934839_b_v12_aa.jpg",
-      "releaseInfo": "2026-09-20"
+      "name": "Andrew Tate: Toxic Empire",
+      "poster": "https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p34523188_b_v12_aa.jpg",
+      "releaseInfo": "2026-11-25"
+    },
+    {
+      "id": "tt38336631",
+      "type": "series",
+      "name": "The Blue Road",
+      "poster": "https://resizing.flixster.com/_FrfNnY4IHkEDTwBbLM3rht7FSY=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvYjllYjU4ZjQtYjA1My00OTU5LTgxZTMtYjRkZDU3YzVlYWNhLmpwZw==",
+      "releaseInfo": "2026-11-20"
+    },
+    {
+      "id": "tt35854736",
+      "type": "series",
+      "name": "Avatar: Seven Havens",
+      "poster": "https://resizing.flixster.com/F0UZz0n0WnxTQPO75m1Pn4WdlvI=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvYjhlN2ZjNTUtZDAzMC00NDBmLWFlMmEtODk0MjdjOThmOTlmLmpwZw==",
+      "releaseInfo": "2026-10-09"
     },
     {
       "id": "tt16358384",
@@ -446,11 +439,25 @@
       "releaseInfo": "2022-11-13"
     },
     {
+      "id": "tt30051064",
+      "type": "series",
+      "name": "American Hostage",
+      "poster": "https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p25934839_b_v12_aa.jpg",
+      "releaseInfo": "2026-09-20"
+    },
+    {
       "id": "tt13207736",
       "type": "series",
       "name": "Monster",
       "poster": "https://resizing.flixster.com/ohznCM4UdJs5DD8CtWLhhMGQyMY=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvN2EwYzllZTUtNzgyNy00ODc4LTk1ZWQtMTM1NDNjOWM2MjQ5LndlYnA=",
       "releaseInfo": "2022-09-21"
+    },
+    {
+      "id": "tt32378211",
+      "type": "series",
+      "name": "Mistletoe Murders",
+      "poster": "https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p28243292_b_v12_ak.jpg",
+      "releaseInfo": "2024-10-31"
     },
     {
       "id": "tt22202452",
@@ -474,39 +481,11 @@
       "releaseInfo": "2021-06-09"
     },
     {
-      "id": "tt32378211",
-      "type": "series",
-      "name": "Mistletoe Murders",
-      "poster": "https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p28243292_b_v12_ak.jpg",
-      "releaseInfo": "2024-10-31"
-    },
-    {
       "id": "tt13111078",
       "type": "series",
       "name": "Lioness",
       "poster": "https://resizing.flixster.com/zsbrieER7s5v4EyhVipVh_JO8CQ=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvZDA0Mzk3OGQtOTA3MS00Yzc2LWI0MGYtNjA0ZTgyODU1NWQzLmpwZw==",
       "releaseInfo": "2023-07-23"
-    },
-    {
-      "id": "tt42767924",
-      "type": "series",
-      "name": "A Couple of Lies",
-      "poster": "https://resizing.flixster.com/mFAPYMnnWw1FcT_BJvpexJ9ZW5E=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvODRhY2QyN2UtYjg3Zi00MDZlLWIyZTQtNTJhYTlhZjU3OTlmLmpwZw==",
-      "releaseInfo": "2026-10-30"
-    },
-    {
-      "id": "tt11231226",
-      "type": "series",
-      "name": "Reasonable Doubt",
-      "poster": "https://resizing.flixster.com/cl73glnc7iTghDFNnBn08_yamgc=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvZTcwNDViNDEtMjkwZi00NWY0LThhODYtZGU4Y2I1MDRiZjUwLmpwZw==",
-      "releaseInfo": "2022-09-27"
-    },
-    {
-      "id": "tt2356777",
-      "type": "series",
-      "name": "True Detective",
-      "poster": "https://resizing.flixster.com/iBTDsDf7zD1To6HAvYUTjSgOjYk=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvZjc5OTFhMjAtMDdhOS00NWMxLTlhYjktZjYwNTBmNjE3ODJmLmpwZw==",
-      "releaseInfo": "2014-01-12"
     },
     {
       "id": "tt14688458",
@@ -516,88 +495,18 @@
       "releaseInfo": "2023-05-04"
     },
     {
-      "id": "tt42220724",
+      "id": "tt2356777",
       "type": "series",
-      "name": "Minimum Wage",
-      "poster": "https://resizing.flixster.com/7WnNKbBQYEljhZ_t5R0GrDjADM0=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvYjMwN2JlODctZDE4Mi00ODQ2LWFjNWMtYTkzNzNmMmJhMzFmLmpwZw==",
-      "releaseInfo": "2026-10-26"
+      "name": "True Detective",
+      "poster": "https://resizing.flixster.com/iBTDsDf7zD1To6HAvYUTjSgOjYk=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvZjc5OTFhMjAtMDdhOS00NWMxLTlhYjktZjYwNTBmNjE3ODJmLmpwZw==",
+      "releaseInfo": "2014-01-12"
     },
     {
-      "id": "tt14403178",
+      "id": "tt42767924",
       "type": "series",
-      "name": "Beef",
-      "poster": "https://resizing.flixster.com/eSdbW8kT47uwl2YF8OE1JFakMxQ=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvYjVlNjQ2MWEtOGYwNC00YTZiLTlmMmEtZWE5N2U1N2RmMmJkLndlYnA=",
-      "releaseInfo": "2023-04-06"
-    },
-    {
-      "id": "tt13623608",
-      "type": "series",
-      "name": "The Curse",
-      "poster": "https://resizing.flixster.com/DQn8WQD7pHMOQTw33J9-_yBKjIY=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvYmU5YjliYmUtYWYzNC00MTIzLThhMjgtYzg3N2JkNTMwNWQwLmpwZw==",
-      "releaseInfo": "2023-11-12"
-    },
-    {
-      "id": "tt36458668",
-      "type": "series",
-      "name": "Dead-End Job",
-      "poster": "https://resizing.flixster.com/SxI14_Yr4Dy_jT6cCJVNSsy9qjw=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvNWY0YjZlMTQtNzAyOS00MDhiLTgyNzctYTczZDRkZTc5YmQ5LmpwZw==",
+      "name": "A Couple of Lies",
+      "poster": "https://resizing.flixster.com/mFAPYMnnWw1FcT_BJvpexJ9ZW5E=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvODRhY2QyN2UtYjg3Zi00MDZlLWIyZTQtNTJhYTlhZjU3OTlmLmpwZw==",
       "releaseInfo": "2026-10-30"
-    },
-    {
-      "id": "tt11198330",
-      "type": "series",
-      "name": "House of the Dragon",
-      "poster": "https://resizing.flixster.com/Pa4kLesNhuM7u454evqcJSjOaZM=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvODI1MmM4ZGYtMDk3Yi00MTU2LTkwNzQtOWY4NDQ1YWYyYzRiLmpwZw==",
-      "releaseInfo": "2022-08-21"
-    },
-    {
-      "id": "tt2802850",
-      "type": "series",
-      "name": "Fargo",
-      "poster": "https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p9897989_b_v12_aa.jpg",
-      "releaseInfo": "2014-04-15"
-    },
-    {
-      "id": "tt0413573",
-      "type": "series",
-      "name": "Grey's Anatomy",
-      "poster": "https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p185019_b_v12_bw.jpg",
-      "releaseInfo": "2005-03-27"
-    },
-    {
-      "id": "tt36303968",
-      "type": "series",
-      "name": "Furious",
-      "poster": "https://resizing.flixster.com/WsQPeEYJKSC3sRMbOgMFKN1OaxA=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvZTk2YWYyM2UtZTQ2OS00MjUyLTgxYmYtNjY1NmUwYWE2M2U3LnBuZw==",
-      "releaseInfo": "2026-07-27"
-    },
-    {
-      "id": "tt19231492",
-      "type": "series",
-      "name": "Dark Matter",
-      "poster": "https://resizing.flixster.com/_SrpOsrXWO-QQEYdKrTTMGkwJgU=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvZTU1OWM5ZjYtYTM0MC00OTQ3LWI2ZmEtNmIxNTY2Nzg5NTJhLnBuZw==",
-      "releaseInfo": "2024-05-07"
-    },
-    {
-      "id": "tt4574334",
-      "type": "series",
-      "name": "Stranger Things",
-      "poster": "https://resizing.flixster.com/3kl0YaaOu8zAfi13ohK0kRnMdFc=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvMzdiMGI2YTItOWU1My00ODNkLTgzNTItOGZmNzE3Y2M0MzBiLmpwZw==",
-      "releaseInfo": "2016-07-15"
-    },
-    {
-      "id": "tt1196946",
-      "type": "series",
-      "name": "The Mentalist",
-      "poster": "https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p186597_b_v11_au.jpg",
-      "releaseInfo": "2008-09-23"
-    },
-    {
-      "id": "tt31438328",
-      "type": "series",
-      "name": "This City Is Ours: A Crime Family Saga",
-      "poster": "https://resizing.flixster.com/JNGweFus27BlG4qx40kD45IVYyk=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvYzY5YTE2OWUtNWNjMS00ODI4LTgwNDQtMDE0NDY3OGRiMmFkLmpwZw==",
-      "releaseInfo": "2025"
     },
     {
       "id": "tt26748321",
@@ -607,11 +516,88 @@
       "releaseInfo": "2025-01-07"
     },
     {
-      "id": "tt33332385",
+      "id": "tt14403178",
       "type": "series",
-      "name": "Widow's Bay",
-      "poster": "https://resizing.flixster.com/FBLr2H6SulNALtamrstRyoLPGnc=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvMDZlZTNiYzItYTY4Yy00ZmZmLWJmNzktOTk4NGFjMGJkZTE0LnBuZw==",
-      "releaseInfo": "2026-04-28"
+      "name": "Beef",
+      "poster": "https://resizing.flixster.com/eSdbW8kT47uwl2YF8OE1JFakMxQ=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvYjVlNjQ2MWEtOGYwNC00YTZiLTlmMmEtZWE5N2U1N2RmMmJkLndlYnA=",
+      "releaseInfo": "2023-04-06"
+    },
+    {
+      "id": "tt11198330",
+      "type": "series",
+      "name": "House of the Dragon",
+      "poster": "https://resizing.flixster.com/Pa4kLesNhuM7u454evqcJSjOaZM=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvODI1MmM4ZGYtMDk3Yi00MTU2LTkwNzQtOWY4NDQ1YWYyYzRiLmpwZw==",
+      "releaseInfo": "2022-08-21"
+    },
+    {
+      "id": "tt42220724",
+      "type": "series",
+      "name": "Minimum Wage",
+      "poster": "https://resizing.flixster.com/7WnNKbBQYEljhZ_t5R0GrDjADM0=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvYjMwN2JlODctZDE4Mi00ODQ2LWFjNWMtYTkzNzNmMmJhMzFmLmpwZw==",
+      "releaseInfo": "2026-10-26"
+    },
+    {
+      "id": "tt11231226",
+      "type": "series",
+      "name": "Reasonable Doubt",
+      "poster": "https://resizing.flixster.com/cl73glnc7iTghDFNnBn08_yamgc=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvZTcwNDViNDEtMjkwZi00NWY0LThhODYtZGU4Y2I1MDRiZjUwLmpwZw==",
+      "releaseInfo": "2022-09-27"
+    },
+    {
+      "id": "tt2802850",
+      "type": "series",
+      "name": "Fargo",
+      "poster": "https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p9897989_b_v12_aa.jpg",
+      "releaseInfo": "2014-04-15"
+    },
+    {
+      "id": "tt36458668",
+      "type": "series",
+      "name": "Dead-End Job",
+      "poster": "https://resizing.flixster.com/SxI14_Yr4Dy_jT6cCJVNSsy9qjw=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvNWY0YjZlMTQtNzAyOS00MDhiLTgyNzctYTczZDRkZTc5YmQ5LmpwZw==",
+      "releaseInfo": "2026-10-30"
+    },
+    {
+      "id": "tt13623608",
+      "type": "series",
+      "name": "The Curse",
+      "poster": "https://resizing.flixster.com/DQn8WQD7pHMOQTw33J9-_yBKjIY=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvYmU5YjliYmUtYWYzNC00MTIzLThhMjgtYzg3N2JkNTMwNWQwLmpwZw==",
+      "releaseInfo": "2023-11-12"
+    },
+    {
+      "id": "tt36303968",
+      "type": "series",
+      "name": "Furious",
+      "poster": "https://resizing.flixster.com/WsQPeEYJKSC3sRMbOgMFKN1OaxA=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvZTk2YWYyM2UtZTQ2OS00MjUyLTgxYmYtNjY1NmUwYWE2M2U3LnBuZw==",
+      "releaseInfo": "2026-07-27"
+    },
+    {
+      "id": "tt0413573",
+      "type": "series",
+      "name": "Grey's Anatomy",
+      "poster": "https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p185019_b_v12_bw.jpg",
+      "releaseInfo": "2005-03-27"
+    },
+    {
+      "id": "tt19231492",
+      "type": "series",
+      "name": "Dark Matter",
+      "poster": "https://resizing.flixster.com/_SrpOsrXWO-QQEYdKrTTMGkwJgU=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvZTU1OWM5ZjYtYTM0MC00OTQ3LWI2ZmEtNmIxNTY2Nzg5NTJhLnBuZw==",
+      "releaseInfo": "2024-05-07"
+    },
+    {
+      "id": "tt1196946",
+      "type": "series",
+      "name": "The Mentalist",
+      "poster": "https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p186597_b_v11_au.jpg",
+      "releaseInfo": "2008-09-23"
+    },
+    {
+      "id": "tt4574334",
+      "type": "series",
+      "name": "Stranger Things",
+      "poster": "https://resizing.flixster.com/3kl0YaaOu8zAfi13ohK0kRnMdFc=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvMzdiMGI2YTItOWU1My00ODNkLTgzNTItOGZmNzE3Y2M0MzBiLmpwZw==",
+      "releaseInfo": "2016-07-15"
     },
     {
       "id": "tt9288030",
@@ -628,46 +614,25 @@
       "releaseInfo": "2018-11-15"
     },
     {
-      "id": "tt9319668",
+      "id": "tt33332385",
       "type": "series",
-      "name": "1899",
-      "poster": "https://resizing.flixster.com/vjp6GCi3rcyDlLV3nDLIHroN-78=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvNDQ5M2UxN2QtZGZjNy00Y2Q2LTkzZDgtMTNiYmJmZGM0ZDFlLmpwZw==",
-      "releaseInfo": "2022-11-17"
+      "name": "Widow's Bay",
+      "poster": "https://resizing.flixster.com/FBLr2H6SulNALtamrstRyoLPGnc=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvMDZlZTNiYzItYTY4Yy00ZmZmLWJmNzktOTk4NGFjMGJkZTE0LnBuZw==",
+      "releaseInfo": "2026-04-28"
     },
     {
-      "id": "tt17543592",
+      "id": "tt31438328",
       "type": "series",
-      "name": "Will Trent",
-      "poster": "https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p23358611_b_v12_ak.jpg",
-      "releaseInfo": "2023-01-03"
+      "name": "This City Is Ours: A Crime Family Saga",
+      "poster": "https://resizing.flixster.com/JNGweFus27BlG4qx40kD45IVYyk=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvYzY5YTE2OWUtNWNjMS00ODI4LTgwNDQtMDE0NDY3OGRiMmFkLmpwZw==",
+      "releaseInfo": "2025"
     },
     {
-      "id": "tt10946316",
+      "id": "tt5753856",
       "type": "series",
-      "name": "The Institute",
-      "poster": "https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p29861564_b_v12_ae.jpg",
-      "releaseInfo": "2025-07-13"
-    },
-    {
-      "id": "tt14466018",
-      "type": "series",
-      "name": "Blue Lights",
-      "poster": "https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p24341439_b_v8_as.jpg",
-      "releaseInfo": "2023-03-27"
-    },
-    {
-      "id": "tt39365612",
-      "type": "series",
-      "name": "Line of Fire",
-      "poster": "https://resizing.flixster.com/JwLU7OEpGyZmhNP3tFUDHV9zi9Q=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvMmI1Yjk2MWEtYzU4Ny00NWIzLWFlMTEtNTEyNDVlYzU5N2JlLmpwZw==",
-      "releaseInfo": "2026-09-21"
-    },
-    {
-      "id": "tt1844624",
-      "type": "series",
-      "name": "American Horror Story",
-      "poster": "https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8807210_b_v8_ao.jpg",
-      "releaseInfo": "2011-10-05"
+      "name": "Dark",
+      "poster": "https://resizing.flixster.com/lpJkDxnEFNQT1OWJjnmYfvpAHJ0=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvUlRUVjI2NjgyOS53ZWJw",
+      "releaseInfo": "2017-12-01"
     },
     {
       "id": "tt39201866",
@@ -677,18 +642,32 @@
       "releaseInfo": "2026-10-10"
     },
     {
-      "id": "tt5622316",
+      "id": "tt9319668",
       "type": "series",
-      "name": "The Chosen",
-      "poster": "https://resizing.flixster.com/ilzfC36k_ix5RuRvLwDd9mt2CnI=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvOTQ0MTcxMjAtOTcyNi00MzM5LWIwYTQtODIwMjQxM2E2M2JlLmpwZw==",
-      "releaseInfo": "2019-04-21"
+      "name": "1899",
+      "poster": "https://resizing.flixster.com/vjp6GCi3rcyDlLV3nDLIHroN-78=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvNDQ5M2UxN2QtZGZjNy00Y2Q2LTkzZDgtMTNiYmJmZGM0ZDFlLmpwZw==",
+      "releaseInfo": "2022-11-17"
     },
     {
-      "id": "tt26933824",
+      "id": "tt14466018",
       "type": "series",
-      "name": "Nobody Wants This",
-      "poster": "https://resizing.flixster.com/8zCuN4xSovVQKTdVUROD_woW1aQ=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvNjQ2ZWE3YzctZDYyNy00M2EzLWIxYjYtYWE0MjY4NWZkNGQ4LmpwZw==",
-      "releaseInfo": "2024-09-26"
+      "name": "Blue Lights",
+      "poster": "https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p24341439_b_v8_as.jpg",
+      "releaseInfo": "2023-03-27"
+    },
+    {
+      "id": "tt10946316",
+      "type": "series",
+      "name": "The Institute",
+      "poster": "https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p29861564_b_v12_ae.jpg",
+      "releaseInfo": "2025-07-13"
+    },
+    {
+      "id": "tt1844624",
+      "type": "series",
+      "name": "American Horror Story",
+      "poster": "https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p8807210_b_v8_ao.jpg",
+      "releaseInfo": "2011-10-05"
     },
     {
       "id": "tt36153709",
@@ -696,6 +675,27 @@
       "name": "The Fall and Rise of Reggie Dinkins",
       "poster": "https://resizing.flixster.com/3kn1vLedc8j84RPlEx6CI5IvVBQ=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvMmE0MzliN2YtYmY4Yi00Yzk3LThhOTItMjIwNTZkMjVjMTZkLmpwZw==",
       "releaseInfo": "2026-01-18"
+    },
+    {
+      "id": "tt17543592",
+      "type": "series",
+      "name": "Will Trent",
+      "poster": "https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p23358611_b_v12_ak.jpg",
+      "releaseInfo": "2023-01-03"
+    },
+    {
+      "id": "tt6037988",
+      "type": "series",
+      "name": "Last Seen",
+      "poster": "https://resizing.flixster.com/n2w7A7mJJTG3Hr3ksQrGwusw1zk=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvYWViYWQ3MjItM2I0NS00NjgwLWJlZmMtMzBhMzNmZjRmOGQ0LnBuZw==",
+      "releaseInfo": "2026-09-09"
+    },
+    {
+      "id": "tt5622316",
+      "type": "series",
+      "name": "The Chosen",
+      "poster": "https://resizing.flixster.com/ilzfC36k_ix5RuRvLwDd9mt2CnI=/ems.cHJkLWVtcy1hc3NldHMvdHZzZXJpZXMvOTQ0MTcxMjAtOTcyNi00MzM5LWIwYTQtODIwMjQxM2E2M2JlLmpwZw==",
+      "releaseInfo": "2019-04-21"
     }
   ]
 }
