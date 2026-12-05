@@ -263,10 +263,18 @@ export function normalizeRow(row) {
   const c = row && row.content ? row.content : row;
   const slug = c.slug || row.slug;
   const year = Number(c.year) || Number(row.year) || slugYear(slug);
+  // Crew/cast ride on the raw detail (only available when the row came from a
+  // detail-shaped payload); list rows simply have none and the gate abstains.
+  const crew = c.crew_list || [];
+  const names = (arr) => [...new Set((arr || []).map((x) => (typeof x === "string" ? x : x && x.name)).filter(Boolean))];
   return {
     slug,
     name: c.name || row.name || c.title,
     year,
+    crewNames: names(crew),
+    directorNames: names(c.director_list),
+    creatorNames: names(crew.filter((x) => /showrunner|creator/i.test((x.role_list || []).join(" ")))),
+    castNames: names(c.actor_list),
     is_show: c.is_show !== undefined ? !!c.is_show : !!row.is_show,
     is_anime: !!c.is_anime,
     poster: c.image || c.poster || row.image || row.poster || null,
@@ -324,15 +332,18 @@ export function makeCtx() {
         for (const r of (j.results || []).slice(0, 5)) {
           const name = r.title || r.name;
           const y = Number(String(r.release_date || r.first_air_date || "").slice(0, 4)) || null;
-          const exact = titleKeys(name).some((k) => keys.includes(k));
-          // A one-word title drift (moctale "Stolen" = TMDB "Stolen Girl") with
-          // an EXACT year is still a real candidate - pass it as a WEAK vote so
-          // it needs a second source, never enough alone. Exact titles stay strong.
+          // STRONG only on full-title equality (RT's rule: a de-articled
+          // alias like "The Train" vs "Train" is NOT a strong identity - it
+          // is how a different work ties the real one). An alias or a
+          // one-word drift with an EXACT year is still a candidate, but only
+          // as a WEAK vote - a second source must lift it.
+          const full = titleKeys(name)[0];
+          const exact = keys.includes(full);
           const sameYear = year && y === year;
           if (!exact && !sameYear) continue;
           let imdb = null;
           try { await tmdbPace(); const ext = await tmdbGet(`/${kind === "series" ? "tv" : "movie"}/${r.id}/external_ids`); imdb = ext.imdb_id || null; } catch {}
-          out.push({ id: r.id, tmdbId: r.id, imdb, name, year: y, weak: !exact, kind: kind === "series" ? "tvSeries" : "movie" });
+          out.push({ id: r.id, tmdbId: r.id, imdb, name, year: y, weak: !exact, numericId: r.id, mediaType: kind === "series" ? "tv" : "movie", kind: kind === "series" ? "tvSeries" : "movie" });
         }
         if (out.length) break;
       }
@@ -358,6 +369,29 @@ export function makeCtx() {
         if (out.length) break;
       }
       return out;
+    },
+    // Crew + cast for a TMDB record, for the resolver's proof gate.
+    // movies -> credits Directors; series -> created_by + credits Directors/
+    // Executive Producers. cast = top 10 names. Null on failure (abstain).
+    async tmdbCrew(mediaType, numericId) {
+      try {
+        await tmdbPace();
+        const out = { directors: [], creators: [], cast: [] };
+        if (mediaType === "tv") {
+          const det = await tmdbGet(`/tv/${numericId}`);
+          for (const p of det.created_by || []) if (p && p.name) out.creators.push(p.name);
+        }
+        await tmdbPace();
+        const cred = await tmdbGet(`/${mediaType === "tv" ? "tv" : "movie"}/${numericId}/credits`);
+        for (const p of (cred.crew || [])) {
+          const job = String(p.job || "");
+          if (job === "Director" || (mediaType === "tv" && job === "Executive Producer")) {
+            if (p.name && !out.directors.includes(p.name)) out.directors.push(p.name);
+          }
+        }
+        for (const p of (cred.cast || []).slice(0, 10)) if (p.name) out.cast.push(p.name);
+        return out;
+      } catch { return null; }
     },
     async cinemeta(kind, keys, year) {
       const out = [];

@@ -167,6 +167,43 @@ export async function resolveRow(row, ctx) {
     return null;
   }
 
+  // ── crew gate + cast corroboration (ported from RT) ──
+  // moctale ships crew_list (roles) and actor_list (characters), which RT's
+  // source does not - so we can PROVE a candidate instead of voting for it.
+  //   * movies   -> moctale directors/crew  vs TMDB credits Directors
+  //   * series   -> creators/showrunners    vs TMDB created_by + crew
+  // Disjoint crew = veto (both sides present). A match scores +6. Cast
+  // overlap scores +1 each, capped at 3; both can only RAISE a row.
+  // Missing data on either side abstains - it never blocks.
+  if (ctx.tmdbCrew && ((row.crewNames && row.crewNames.length) || (row.castNames && row.castNames.length))) {
+    for (const [id, e] of tally) {
+      if (!e.numericId || !e.mediaType) continue;
+      let crew = null;
+      try { crew = await ctx.tmdbCrew(e.mediaType, e.numericId); } catch { crew = null; }
+      if (!crew) continue;                       // abstain
+      const isSeries = e.mediaType === "tv";
+      const moNames = isSeries ? (row.creatorNames || row.crewNames) : (row.directorNames || row.crewNames);
+      const tmNames = isSeries ? crew.creators.concat(crew.directors) : crew.directors;
+      if (moNames.length && tmNames.length) {
+        if (!crewAgree(moNames, tmNames)) { e.vetoed = true; continue; }
+        e.score += 6;                            // decisive corroboration
+      }
+      // cast overlap: capped, corroboration only
+      if (row.castNames && row.castNames.length && crew.cast && crew.cast.length) {
+        const seen = new Set();
+        let hits = 0;
+        for (const m of row.castNames) {
+          for (const t of crew.cast) {
+            if (!seen.has(t) && namesAgree(m, t)) { seen.add(t); hits++; break; }
+          }
+        }
+        e.score += Math.min(3, hits);
+      }
+    }
+    for (const [id, e] of [...tally]) if (e.vetoed) tally.delete(id);
+    if (tally.size === 0) return null;           // every candidate vetoed
+  }
+
   const ranked = [...tally.entries()].sort((a, b) => b[1].score - a[1].score);
   const [topId, top] = ranked[0];
   // A tie at the top is ambiguous -> hold out (never decided by popularity).
