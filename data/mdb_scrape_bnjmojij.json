@@ -2,7 +2,7 @@
   "catalog_id": "mdb_scrape_bnjmojij",
   "name": "Latest Movie (Digital Releases)",
   "type": "movie",
-  "scraped_at": 1796428847318,
+  "scraped_at": 1796472052215,
   "items": [
     {
       "slug": "2ys9h-the-beloved",
@@ -12,6 +12,16 @@
       "score": 7,
       "poster_path": "whk02IOeEHz8KCYZGm3fF92zg0v.jpg",
       "description": "Acclaimed film director Esteban Martínez is a legend both for his films and for his past marked by violence and excess. For his latest project, he offers his daughter Emilia a role under the pretext of helping her with her stalled acting career. Living together on set will foster a closeness they haven’t shared for years, but it will also reopen old wounds that never healed.",
+      "digital_release_date": "2026-12-04"
+    },
+    {
+      "slug": "3o8yr-the-gallerist",
+      "imdb_id": "tt34382912",
+      "title": "The Gallerist",
+      "year": 2026,
+      "score": 3,
+      "poster_path": "i6UlG5u8BTsbsSnjFvcoqy68gDH.jpg",
+      "description": "Desperate to save her career, an opportunistic gallerist passes off a corpse as art at Art Basel Miami, drawing the attention of influencers and police.",
       "digital_release_date": "2026-12-04"
     },
     {
@@ -49,9 +59,9 @@
       "imdb_id": "tt34691287",
       "title": "In a Holidaze",
       "year": 2026,
-      "score": 2,
-      "poster_path": "umvhsREOf98f4T6F1MIa6XlSJz6.jpg",
-      "description": "After making a romantic mistake of epic proportions, an aimless twentysomething finds herself trapped in a holiday time-loop, forced to relive the same Christmas at her family’s cabin until she discovers what truly makes her happy.",
+      "score": 5,
+      "poster_path": "xJDXz51NMvxZMnLuw8Li6Z1Obhz.jpg",
+      "description": "Caught in a Christmas time loop, Mae must keep reliving her family vacation and confess to her lifelong crush to find the future she truly wants.",
       "digital_release_date": "2026-12-02"
     },
     {
@@ -1433,16 +1443,6 @@
       "poster_path": "bAbBNVplg7h79sm94OyHeKk8Phz.jpg",
       "description": "Alma Lancaster, 18, appears to lead a perfect life within a wealthy family who believes she is studying law. In secret, she pursues her true dream: filmmaking. On campus, she meets Vadim Arcadi, 20, a magnetic and solitary rebel with a troubled past. Forced to collaborate on a student film, they clash, grow closer and fall in love — despite themselves. But someone is watching them, determined to tear them apart and expose secrets that could destroy both Alma and Vadim.",
       "digital_release_date": "2026-09-18"
-    },
-    {
-      "slug": "41sdz-carry-on-jatta-4",
-      "imdb_id": "tt29704888",
-      "title": "Carry On Jatta 4",
-      "year": 2026,
-      "score": 1,
-      "poster_path": "bKa9qAg71Kkjz0tOT1gxSAX9Nfv.jpg",
-      "description": "A romantic deception spirals into household chaos when a family must construct an elaborate web of lies to conceal a secret relationship.",
-      "digital_release_date": "2026-09-16"
     }
   ]
 }
