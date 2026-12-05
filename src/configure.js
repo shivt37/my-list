@@ -334,6 +334,9 @@ export function buildConfigurePage(origin, config, opts = {}) {
   /* TMDB cards: two compact selects stretch nothing, so pin actions right
      explicitly (scraper/official/simkl fill the row via url/hint growth). */
   .tmdb-actions { margin-left: auto; }
+  /* Moctale: the kind badges and Items field are fixed-size, so nothing
+     grows - pin the refresh/delete actions right explicitly. */
+  .moct-actions { margin-left: auto; }
   /* B7 vote floor: sized like the card's selects so the row rhythm holds. */
   .card-body .vote-floor { width: 84px; font-size: 12px; padding-top: 7px; padding-bottom: 7px; flex-shrink: 0; }
   .official-hint { font-size: 11px; color: var(--muted); flex: 1 1 0; min-width: 0; }
@@ -1941,7 +1944,7 @@ function renderMoctale() {
         '<label class="pages-field">Items' +
           '<input class="max-pages" type="number" min="0" max="200" value="' + l.maxItems + '" onchange="updateMoctale(' + i + ', \\\'maxItems\\\', this.value)" title="0 = all items">' +
         '</label>' +
-        '<span class="body-actions">' +
+        '<span class="body-actions moct-actions">' +
           '<button class="btn-icon card-refresh" onclick="askSingleRefresh(' + i + ')" title="Refresh this list" aria-label="Refresh this list">' +
             '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>' +
           '</button>' +
