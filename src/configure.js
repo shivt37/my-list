@@ -219,7 +219,7 @@ export function buildConfigurePage(origin, config, opts = {}) {
   select option { background: var(--surface); color: var(--text); }
 
   /* ── SCRAPER TAB ── */
-  .scraper-toolbar { display: flex; justify-content: flex-end; margin-bottom: 14px; }
+  .scraper-toolbar { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 14px; }
   .scraper-toolbar button.secondary { padding: 6px 12px; font-size: 11px; font-weight: 500; }
 
   /* A45: quiet "+ Add List" ghost trigger BELOW the cards, expanding into a
