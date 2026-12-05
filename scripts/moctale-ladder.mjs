@@ -117,11 +117,12 @@ export async function resolveRow(row, ctx) {
   const tally = new Map(); // id -> {score, kind, srcs:Set}
   // One vote per (source, id): a source returning the SAME id three times
   // must not outvote two independent sources that agree on another id.
-  const bump = (id, score, kind, src) => {
+  const bump = (id, score, kind, src, meta = null) => {
     if (!id) return;
     const e = tally.get(id) || { score: 0, kind, srcs: new Set() };
     if (!e.srcs.has(src)) e.score += score;
     if (kind && !e.kind) e.kind = kind;
+    if (meta) { if (meta.numericId) e.numericId = meta.numericId; if (meta.mediaType) e.mediaType = meta.mediaType; }
     e.srcs.add(src);
     tally.set(id, e);
   };
@@ -134,7 +135,7 @@ export async function resolveRow(row, ctx) {
       if (h.year && year && Math.abs(h.year - year) > 1) continue;
       // A weak (title-drifted, year-exact) TMDB hit counts 1, not 10 - it
       // can never win alone, but a second agreeing source can lift it.
-      bump(h.imdb, h.weak ? 1 : 10, h.kind || type, "tmdb");
+      bump(h.imdb, h.weak ? 1 : 10, h.kind || type, "tmdb", { numericId: h.numericId || h.tmdbId || h.id, mediaType: h.mediaType || (type === "series" ? "tv" : "movie") });
       if (!tmdbFallback) tmdbFallback = { tmdbId: h.tmdbId || h.id, kind: h.kind || type, imdb: h.imdb || null };
     }
   } catch { /* abstain */ }
