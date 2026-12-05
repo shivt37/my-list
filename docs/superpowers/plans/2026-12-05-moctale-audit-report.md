@@ -73,3 +73,21 @@ suggestion); the empty-state spacing is generous though not broken.
 - Live: `Moctale Select 100` (discover `is_editor_choice=true`, maxItems 100) → **100 items, 0 held out**.
 - Security: token in KV only, no secrets in git; `/moctale-login` now PIN-gated; proxy key required;
   403 no longer leaks internals.
+
+## Final audit pass (report → fix → verify)
+
+A read-only audit (code + browser) produced these, all now fixed and **independently verified PASS**:
+
+| sev | fix |
+|---|---|
+| HIGH | `performSingleRefresh` was missing the moctale arm (only `askSingleRefresh` had it) → per-card refresh 404'd. Both now resolve `state.moctale.lists[i]`; verified it POSTs `{page:"moctale", id}` → 200. |
+| HIGH | `imdbSuggest` and `cinemeta` scored 10 for ANY top-8 hit. Both now require an **exact full-title key**; verified `imdbSuggest("Train",2026)` returns only the exact hit, Cinemeta returns `[]` rather than a fuzzy wrong id. |
+| MED | `/moctale-login` PIN had no throttle → added `rateLimitLogin` before the compare (429 past the limit). |
+| MED | `git add -f 'data/*.json'` never staged deletions → `git add -A -f data/`, so `--action=delete` removes files from Pages. |
+| MED | crew fallback `row.x || row.crewNames` was dead (`[]` is truthy) → length-aware `pick()`. |
+| LOW | refresh-all count arm · rename `#moctcard-` selector · empty-tab Cancel re-renders · chip bg `color-mix(var(--accent))` · schedule label humanised ("Theatres + OTT", "New Show + Season") · `triggered_by` honours `INPUT_ORIGIN=cron` · `liveCatalogIdsFor` includes moctale ids. |
+| DOC | abort rule `>10% AND >=5`; login "headed under xvfb"; weak vote = 1; no seeded default list. |
+
+Verification: 40 moctale + 19 schedule + 12 clock tests, selftest 3/3 all pass; both viewports,
+zero console errors; accent override propagates; franchise link accepted; form persists across all
+6 sections with the Add button staying hidden.
